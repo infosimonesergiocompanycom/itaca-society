@@ -201,11 +201,15 @@ export async function recordPayment(opts: {
   const start = member.paid_until && member.paid_until >= today ? nextDay(member.paid_until) : today;
   const end = addMonths(start, MEMBERSHIP_MONTHS);
 
-  await sql(
+  // Ritorno dal checkout e webhook possono arrivare insieme: il vincolo UNIQUE su stripe_session_id
+  // fa sì che solo il primo inserimento estenda la tessera, senza errori per il secondo.
+  const inserted = await sql<{ id: string }>(
     `INSERT INTO payments (id, member_id, amount_cents, method, stripe_session_id, period_start, period_end, recorded_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+     ON CONFLICT (stripe_session_id) DO NOTHING RETURNING id`,
     [randomUUID(), opts.memberId, opts.amountCents, opts.method, opts.stripeSessionId ?? null, start, end, opts.recordedBy ?? null],
   );
+  if (inserted.length === 0) return false;
   await sql(`UPDATE members SET paid_until = $2 WHERE id = $1`, [opts.memberId, end]);
   return true;
 }

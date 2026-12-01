@@ -24,5 +24,9 @@ export async function POST(req: Request) {
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     await confirmCheckoutSession(event.data.object.id);
   }
+  if (event.type === "checkout.session.async_payment_failed") {
+    // Nessuna tessera viene attivata: il socio può riprovare dall'Area Soci.
+    console.warn("[stripe] pagamento non riuscito per la sessione", event.data.object.id);
+  }
   return NextResponse.json({ received: true });
 }

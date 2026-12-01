@@ -20,6 +20,14 @@ export async function createCheckout(member: Member): Promise<string> {
     client_reference_id: member.id,
     metadata: { member_id: member.id, purpose: "quota_associativa" },
     locale: "it",
+    submit_type: "pay",
+    integration_identifier: "itaca_quota_associativa_qmrvtkzl",
+    // Nessun elenco fisso di metodi: Checkout mostra quelli attivi nella dashboard Stripe
+    // (carta, Apple Pay, Google Pay, PayPal…).
+    payment_intent_data: {
+      description: `Quota associativa Itaca Society · tessera ${member.card_number ?? ""}`,
+      metadata: { member_id: member.id, purpose: "quota_associativa" },
+    },
     line_items: [
       {
         quantity: 1,
