@@ -25,7 +25,7 @@ const notices: Record<string, string> = {
   ok: "Pagamento ricevuto: la tua tessera è attiva. Benvenuto a Itaca.",
   annullato: "Il pagamento è stato annullato. Puoi riprovare quando vuoi.",
   attesa: "Il pagamento è in fase di conferma: la tessera si attiverà a breve. Ricarica la pagina tra qualche istante.",
-  "non-attivo": "Il pagamento con carta non è ancora attivo: puoi versare la quota con bonifico, usando i dati qui sotto.",
+  "non-attivo": "Il pagamento online non è ancora attivo: puoi versare la quota con bonifico, usando i dati qui sotto.",
 };
 
 function PayButton({ label }: { label: string }) {
@@ -146,7 +146,8 @@ export default async function MemberAreaPage({
                       {mode !== "disabled" && (
                         <>
                           <div className="mt-6">
-                            <PayButton label={`Paga ${fee} con carta`} />
+                            <PayButton label={`Paga ${fee} online`} />
+                            <p className="mt-3 text-xs text-tortora">Carta, Apple Pay, Google Pay o PayPal · pagamento sicuro con Stripe</p>
                           </div>
                           {mode === "demo" && <p className="mt-3 text-xs text-tortora">Modalità di prova: nessun addebito reale.</p>}
                           <p className="mt-6 text-sm text-tortora">Oppure con bonifico:</p>
