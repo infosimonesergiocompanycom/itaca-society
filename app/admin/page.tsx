@@ -4,6 +4,7 @@ import { activeSubscribers } from "@/lib/server/newsletter";
 import Link from "next/link";
 import { approveAction, deleteMemberAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
 import { requireAdmin } from "@/lib/server/auth";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
 import { canRecordPayment, listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
 import { cn, shortDate } from "@/lib/format";
@@ -188,15 +189,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                       {(s === "pending" || s === "rejected" || s === "suspended") && (
                         <form action={approveAction}>
                           <input type="hidden" name="id" value={m.id} />
-                          <button className={cn(btn, "border-carbone bg-carbone text-calce hover:bg-carbone/80")}>
+                          <SubmitButton className={cn(btn, "border-carbone bg-carbone text-calce hover:bg-carbone/80")} pending="Approvazione…">
                             {s === "pending" ? "Approva" : "Riammetti"}
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                       {s === "pending" && (
                         <form action={rejectAction}>
                           <input type="hidden" name="id" value={m.id} />
-                          <button className={cn(btn, "border-carbone/40 hover:border-carbone")}>Respingi</button>
+                          <SubmitButton className={cn(btn, "border-carbone/40 hover:border-carbone")} pending="Attendere…">Respingi</SubmitButton>
                         </form>
                       )}
                       {(s === "awaiting_payment" || s === "expired" || s === "active") && canRecordPayment(m.paid_until) && (
@@ -204,30 +205,31 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                           <form action={manualPaymentAction}>
                             <input type="hidden" name="id" value={m.id} />
                             <input type="hidden" name="method" value="cash" />
-                            <button className={cn(btn, "border-carbone/40 hover:border-carbone")}>Quota in contanti · {fee}</button>
+                            <SubmitButton className={cn(btn, "border-carbone/40 hover:border-carbone")} pending="Registrazione…">Quota in contanti · {fee}</SubmitButton>
                           </form>
                           <form action={manualPaymentAction}>
                             <input type="hidden" name="id" value={m.id} />
                             <input type="hidden" name="method" value="transfer" />
-                            <button className={cn(btn, "border-carbone/40 hover:border-carbone")}>Bonifico ricevuto</button>
+                            <SubmitButton className={cn(btn, "border-carbone/40 hover:border-carbone")} pending="Registrazione…">Bonifico ricevuto</SubmitButton>
                           </form>
                         </>
                       )}
                       {m.paid_until && (
                         <form action={undoPaymentAction}>
                           <input type="hidden" name="id" value={m.id} />
-                          <button
+                          <SubmitButton
                             className={cn(btn, "border-transparent text-tortora underline underline-offset-4 hover:text-carbone")}
                             title="Annulla l'ultima quota registrata in contanti o con bonifico e ricalcola la scadenza"
+                            pending="Annullamento…"
                           >
                             Annulla ultima quota
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                       {(s === "active" || s === "awaiting_payment" || s === "expired") && (
                         <form action={suspendAction}>
                           <input type="hidden" name="id" value={m.id} />
-                          <button className={cn(btn, "border-carbone/40 text-tortora hover:border-carbone")}>Sospendi</button>
+                          <SubmitButton className={cn(btn, "border-carbone/40 text-tortora hover:border-carbone")} pending="Attendere…">Sospendi</SubmitButton>
                         </form>
                       )}
                       {m.id !== admin.id && (
@@ -238,7 +240,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                           <form action={deleteMemberAction} className="mt-2 max-w-[16rem] border border-terracotta/40 bg-calce p-3 text-xs leading-snug">
                             <input type="hidden" name="id" value={m.id} />
                             <p>Elimina definitivamente {m.first_name} {m.last_name}, con quote, presenze e consensi. L&apos;operazione non si può annullare.</p>
-                            <button className={cn(btn, "mt-3 border-terracotta bg-terracotta text-calce hover:bg-terracotta/85")}>Conferma eliminazione</button>
+                            <SubmitButton className={cn(btn, "mt-3 border-terracotta bg-terracotta text-calce hover:bg-terracotta/85")} pending="Eliminazione…">Conferma eliminazione</SubmitButton>
                           </form>
                         </details>
                       )}

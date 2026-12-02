@@ -12,6 +12,7 @@ import { cn, dateParts, shortDate } from "@/lib/format";
 import { PageTitle } from "@/components/house/HouseBlocks";
 import { MemberCard } from "@/components/members/MemberCard";
 import { BankTransfer } from "@/components/members/BankTransfer";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export const metadata: Metadata = { title: "Area Soci", robots: { index: false } };
 
@@ -32,12 +33,12 @@ function PayButton({ label, trial }: { label: string; trial?: boolean }) {
   return (
     <form action={startPaymentAction}>
       {trial && <input type="hidden" name="prova" value="1" />}
-      <button
-        type="submit"
+      <SubmitButton
         className="bg-carbone px-6 py-3 text-[0.875rem] font-semibold text-calce transition-colors duration-300 hover:bg-carbone/80"
+        pending="Apertura del pagamento…"
       >
         {label}
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -70,6 +71,14 @@ export default async function MemberAreaPage({
       <PageTitle title={`Ciao, ${member.first_name}`} />
 
       <div className="mt-12 px-4 pb-24 sm:px-6">
+        {member.role === "admin" && (
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 bg-carbone px-5 py-4 text-[0.9375rem] text-calce">
+            <p>Sei un amministratore: domande, quote ed eliminazioni si gestiscono nell&apos;Amministrazione.</p>
+            <Link href="/admin" className="bg-calce px-5 py-2.5 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-carbone hover:bg-terracotta hover:text-calce">
+              Apri l&apos;amministrazione
+            </Link>
+          </div>
+        )}
         {params.benvenuto && (
           <p className="mb-8 bg-travertino px-5 py-4 text-[0.9375rem]" role="status">
             Abbiamo ricevuto la tua domanda di ammissione. Il Consiglio Direttivo la esaminerà a breve: segui qui lo stato.
@@ -83,9 +92,9 @@ export default async function MemberAreaPage({
             </p>
             <form action={logoutAction}>
               <input type="hidden" name="next" value="/accedi?next=/admin" />
-              <button type="submit" className="bg-carbone px-5 py-2.5 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-calce hover:bg-terracotta">
+              <SubmitButton className="bg-carbone px-5 py-2.5 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-calce hover:bg-terracotta" pending="Uscita…">
                 Esci e cambia account
-              </button>
+              </SubmitButton>
             </form>
           </div>
         )}
@@ -292,12 +301,9 @@ export default async function MemberAreaPage({
                     </label>
                   );
                 })}
-                <button
-                  type="submit"
-                  className="border border-carbone px-5 py-2.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] transition-colors duration-300 hover:bg-carbone hover:text-calce"
-                >
+                <SubmitButton className="border border-carbone px-5 py-2.5 text-[0.75rem] font-semibold uppercase tracking-[0.06em] transition-colors duration-300 hover:bg-carbone hover:text-calce" pending="Salvataggio…">
                   Salva le preferenze
-                </button>
+                </SubmitButton>
               </form>
             </section>
 
@@ -308,9 +314,9 @@ export default async function MemberAreaPage({
                 </Link>
               )}
               <form action={logoutAction}>
-                <button type="submit" className="text-[0.8125rem] font-semibold underline underline-offset-4">
+                <SubmitButton className="text-[0.8125rem] font-semibold underline underline-offset-4" pending="Uscita…">
                   Esci
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </div>

@@ -67,11 +67,16 @@ export function MenuDrawer({ open, onClose, member }: { open: boolean; onClose: 
 
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-linea pt-6 text-[0.8rem] text-tortora">
               {member ? (
-                member.role === "admin" && (
-                  <Link href="/admin" onClick={close} className="link-underline pb-1 text-carbone">
-                    Amministrazione
+                <>
+                  <Link href="/area-soci" onClick={close} className="link-underline pb-1 text-carbone">
+                    Area Soci
                   </Link>
-                )
+                  {member.role === "admin" && (
+                    <Link href="/admin" onClick={close} className="link-underline pb-1 text-carbone">
+                      Amministrazione
+                    </Link>
+                  )}
+                </>
               ) : (
                 <Link href="/accedi" onClick={close} className="link-underline pb-1 text-carbone">
                   Accedi all&apos;Area Soci

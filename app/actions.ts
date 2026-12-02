@@ -8,7 +8,7 @@ import { consumeResetToken, createResetToken, RESET_TTL_MINUTES } from "@/lib/se
 import { redirect } from "next/navigation";
 import { endSession, hashPassword, requireAdmin, requireMember, startSession, verifyPassword } from "@/lib/server/auth";
 import { verifyCardToken } from "@/lib/server/card";
-import { MEMBERSHIP_FEE_CENTS, paymentModeFor } from "@/lib/server/config";
+import { adminEmails, MEMBERSHIP_FEE_CENTS, paymentModeFor } from "@/lib/server/config";
 import {
   approveMember,
   createMember,
@@ -121,7 +121,9 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   }
   await startSession(member.id);
   const next = str(fd, "next");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/area-soci");
+  // Senza una destinazione precisa, chi amministra arriva direttamente all'amministrazione
+  const isAdmin = adminEmails().includes(member.email) || member.role === "admin";
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : isAdmin ? "/admin" : "/area-soci");
 }
 
 export async function logoutAction(fd?: FormData) {

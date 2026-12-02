@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import Link from "next/link";
 import { unsubscribeNewsletterAction } from "@/app/actions";
 import { findByToken } from "@/lib/server/newsletter";
@@ -47,9 +48,9 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         </p>
         <form action={unsubscribeNewsletterAction} className="mt-8">
           <input type="hidden" name="t" value={t} />
-          <button type="submit" className="pill bg-carbone text-calce hover:bg-terracotta">
+          <SubmitButton className="pill bg-carbone text-calce hover:bg-terracotta" pending="Attendere…">
             Conferma la disiscrizione
-          </button>
+          </SubmitButton>
         </form>
       </>
     );

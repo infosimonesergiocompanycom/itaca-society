@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { DM_Mono, Hanken_Grotesk, IM_Fell_English, Newsreader } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { NavProgress } from "@/components/layout/NavProgress";
+import { Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { currentMember } from "@/lib/server/auth";
 import "./globals.css";
@@ -45,6 +47,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="it" className={`${newsreader.variable} ${hanken.variable} ${dmMono.variable} ${fell.variable}`}>
       <body className="min-h-screen bg-calce font-sans text-carbone">
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <Header member={member ? { firstName: member.first_name, role: member.role } : null} />
         <main>{children}</main>
         <Footer />

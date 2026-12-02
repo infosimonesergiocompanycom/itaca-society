@@ -93,12 +93,13 @@ export const photos = {
 
 /**
  * Video di sfondo della copertina in homepage (trailer). Lasciare `null` per la copertina ink senza video.
- * File attesi in public/video: trailer.mp4 (H.264), trailer.webm (facoltativo), trailer-poster.jpg.
+ * File in public/video: trailer.mp4 (H.264), trailer-poster.jpg e, per i lati sugli schermi larghi, trailer-sfondo.mp4/.jpg.
  */
-export const introVideo: { mp4: string; webm?: string; poster: string } | null = {
+export const introVideo: { mp4: string; poster: string; backdrop?: { mp4: string; poster: string } } | null = {
   mp4: "/video/trailer.mp4",
-  webm: "/video/trailer.webm",
   poster: "/video/trailer-poster.jpg",
+  // Copia piccola e già sfocata per i lati sugli schermi larghi: niente filtro blur da calcolare a ogni fotogramma
+  backdrop: { mp4: "/video/trailer-sfondo.mp4", poster: "/video/trailer-sfondo.jpg" },
 };
 
 /** Presentazione del club in homepage. */

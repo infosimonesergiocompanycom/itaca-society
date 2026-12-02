@@ -6,34 +6,60 @@ import Link from "next/link";
 
 /**
  * Video della copertina: muto, in loop, fermo per chi riduce le animazioni.
- * Il trailer è verticale: sugli schermi larghi il video nitido resta in una colonna centrale poco tagliata
- * che sfuma in un cerchio; attorno lo stesso filmato, sfocato e scurito, riempie lo spazio. Sul telefono occupa tutto lo schermo.
+ * Il trailer è verticale: sugli schermi larghi il video nitido sfuma in un cerchio al centro e ai lati scorre
+ * una copia piccola e già sfocata (pochi KB, nessun filtro da calcolare). Sul telefono il video occupa tutto lo schermo
+ * e la copia sfocata non viene nemmeno scaricata.
  */
-export function HeroVideo({ mp4, webm, poster }: { mp4: string; webm?: string; poster: string }) {
+export function HeroVideo({ mp4, poster, backdrop }: { mp4: string; poster: string; backdrop?: { mp4: string; poster: string } }) {
   const main = useRef<HTMLVideoElement>(null);
   const back = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    const vs = [main.current, back.current].filter((v): v is HTMLVideoElement => !!v);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => vs.forEach((v) => (reduce.matches ? v.pause() : void v.play().catch(() => undefined)));
+    const wide = window.matchMedia("(min-aspect-ratio: 1/1)");
+    const sync = () => {
+      const m = main.current;
+      const b = back.current;
+      if (reduce.matches) {
+        m?.pause();
+        b?.pause();
+        return;
+      }
+      void m?.play().catch(() => undefined);
+      if (b) {
+        if (wide.matches) {
+          if (b.preload === "none") b.preload = "auto";
+          void b.play().catch(() => undefined);
+        } else b.pause();
+      }
+    };
     sync();
     reduce.addEventListener("change", sync);
-    return () => reduce.removeEventListener("change", sync);
+    wide.addEventListener("change", sync);
+    return () => {
+      reduce.removeEventListener("change", sync);
+      wide.removeEventListener("change", sync);
+    };
   }, []);
-  const sources = (
-    <>
-      {webm && <source src={webm} type="video/webm" />}
-      <source src={mp4} type="video/mp4" />
-    </>
-  );
   return (
     <>
-      <video ref={back} className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-75" poster={poster} muted loop playsInline preload="metadata" aria-hidden tabIndex={-1}>
-        {sources}
-      </video>
+      {backdrop && (
+        <video
+          ref={back}
+          className="absolute inset-0 hidden h-full w-full object-cover [@media(min-aspect-ratio:1/1)]:block"
+          poster={backdrop.poster}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-hidden
+          tabIndex={-1}
+        >
+          <source src={backdrop.mp4} type="video/mp4" />
+        </video>
+      )}
       <div className="absolute inset-y-0 left-1/2 w-full max-w-[max(105svh,448px)] -translate-x-1/2 [@media(min-aspect-ratio:1/1)]:[mask-image:radial-gradient(closest-side,black_62%,transparent)]">
-        <video ref={main} className="h-full w-full object-cover object-[50%_35%]" poster={poster} muted loop playsInline preload="metadata" aria-hidden tabIndex={-1}>
-          {sources}
+        <video ref={main} className="h-full w-full object-cover object-[50%_35%]" poster={poster} muted loop playsInline preload="auto" aria-hidden tabIndex={-1}>
+          <source src={mp4} type="video/mp4" />
         </video>
       </div>
     </>
