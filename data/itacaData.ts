@@ -158,7 +158,7 @@ export const manifesto = {
   eyebrow: "Il nome, il viaggio, il ritorno",
   title: "Il valore sta nel cammino.",
   paragraphs: [
-    "Il nome «Itaca» arriva da due fonti che si rispondono. La prima è l'Odissea di Omero, dove il viaggio di Ulisse verso casa è metafora della ricerca di sé. La seconda è la poesia Itaca di Konstantinos Kavafis, che ribalta il mito: conta il cammino, con le esperienze vissute, le conoscenze acquisite e i legami costruiti lungo la strada.",
+    "Il nome «Itaca» arriva da due fonti che si rispondono. La prima è l'Odissea di Omero, dove il viaggio di Ulisse verso casa è metafora della ricerca di sé. La seconda è la poesia Itaca di Costantino Kavafis, che ribalta il mito: conta il cammino, con le esperienze vissute, le conoscenze acquisite e i legami costruiti lungo la strada.",
     "Itaca Society propone un attraversamento di bellezza, di cultura e di relazioni, che ciascuno compie a modo proprio e da cui torna, come Ulisse, un po' diverso da come è partito.",
     "Il fondamento è classico senza nostalgia: la bellezza greca come misura, la cittadinanza e il diritto romani come struttura di appartenenza, l'Umanesimo come centralità dell'uomo e della conoscenza. Tre strati di civiltà mediterranea che si sovrappongono, come a Pietrasanta, la «piccola Atene» della Versilia, città di marmo, scultura e cultura diffusa.",
   ],
@@ -378,7 +378,7 @@ export const formats: Format[] = [
     strip: [brandPhotos.banchettoTavola, brandPhotos.banchettoInsegna, brandPhotos.banchettoConsole, brandPhotos.banchettoBallo, brandPhotos.banchettoPiscina, brandPhotos.banchettoRosso],
     statement:
       "Il cuore della community: una sera in tre atti, una tavola unica, ospiti selezionati e la cura di ogni dettaglio",
-    body: "Il Banchetto di Itaca reinterpreta il simposio greco-romano nella Versilia di oggi. Si comincia con l'accoglienza, si siede alla stessa tavola, si resta per la musica. È il luogo dove i valori dell'associazione diventano messa in scena concreta.",
+    body: "Il Banchetto di Itaca reinterpreta il simposio greco-romano nella Versilia di oggi. Si comincia con l'accoglienza, ci si siede alla stessa tavola, si resta per la musica. È il luogo dove i valori dell'associazione diventano messa in scena concreta.",
     highlights: [
       { icon: "wine", label: "Aperitivo" },
       { icon: "utensils", label: "Convivium" },
@@ -403,7 +403,7 @@ export const formats: Format[] = [
     ],
     block: {
       title: "La prima edizione",
-      text: "24 luglio 2026, Panama by Borsalino. Lo spazio trasformato in banchetto romano-greco: illuminazione scenica perimetrale, un tavolo unico che lo attraversa da un capo all'altro, bracieri e coppe in stile kylix.",
+      text: "24 luglio 2026, Panama by Borsalino. Lo spazio trasformato in banchetto greco-romano: illuminazione scenica perimetrale, un tavolo unico che lo attraversa da un capo all'altro, bracieri e coppe in stile kylix.",
       image: brandPhotos.banchettoRosso,
     },
     info: [
@@ -773,11 +773,11 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Come posso pagare la quota?",
-    a: "Con bonifico bancario sul conto dell'associazione presso Intesa Sanpaolo, usando la causale indicata nella tua Area Soci: la tessera si attiva appena la segreteria registra il versamento. Quando sarà attivo, potrai pagare anche con carta e la tessera si attiverà all'istante.",
+    a: "Online, dalla tua Area Soci, con carta, Apple Pay, Google Pay, PayPal o Satispay: la tessera si attiva all'istante. Oppure con bonifico sul conto dell'associazione presso Intesa Sanpaolo, usando la causale indicata nella tua Area Soci: in questo caso la tessera si attiva appena la segreteria registra il versamento.",
   },
   {
     q: "Il pagamento online è sicuro?",
-    a: "Il pagamento avviene su Stripe, uno dei principali circuiti di pagamento al mondo. L'associazione non vede né conserva i dati della tua carta.",
+    a: "Il pagamento avviene su Stripe, una delle principali piattaforme di pagamento al mondo. L'associazione non vede né conserva i dati della tua carta.",
   },
   {
     q: "Cosa succede ai miei dati se acconsento agli sponsor?",
@@ -830,7 +830,7 @@ export const articles: Article[] = [
     date: "2026-08-05",
     readTime: "5 minuti",
     excerpt:
-      "Il 24 luglio il Panama by Borsalino è diventato un banchetto romano-greco. Il racconto della prima edizione.",
+      "Il 24 luglio il Panama by Borsalino è diventato un banchetto greco-romano. Il racconto della prima edizione.",
     image: brandPhotos.fuoco,
     pullQuote: "«Ogni Banchetto è una dimostrazione, non una prova generale.»",
     body: [
@@ -852,7 +852,7 @@ export const articles: Article[] = [
     pullQuote: "«Itaca ti ha dato il bellissimo viaggio. Senza di lei non ti saresti messo in cammino.»",
     body: [
       "Costantino Kavafis pubblicò Itaca nel 1911, ad Alessandria d'Egitto. Da lì immaginava un Ulisse diverso da quello di Omero: un viaggiatore che non teme i mostri, perché i mostri, scrive, li portiamo dentro di noi.",
-      "La poesia rovescia l'idea di meta. Itaca resta importante, è il motivo stesso della partenza, ma non deve affrettare il ritorno. Meglio arrivarci con il bagaglio di ciò che si è guadagnato lungo la strada, senza aspettarsi che sia lei a renderci ricchi.",
+      "La poesia rovescia l'idea di meta. Itaca resta importante, è il motivo stesso della partenza, ma il ritorno non va affrettato. Meglio arrivarci con il bagaglio di ciò che si è guadagnato lungo la strada, senza aspettarsi che sia lei a renderci ricchi.",
       "Abbiamo scelto questo nome perché descrive ciò che desideriamo per chi partecipa: un luogo a cui tornare che lascia aperto l'orizzonte, una comunità capace di rimetterci in cammino con qualche idea in più e qualche amico nuovo.",
       "Forse è questo il senso delle Itache, al plurale, con cui il poeta chiude i suoi versi: ognuno ha la propria, e ciascuna vale per il viaggio che ci ha fatto compiere.",
     ],

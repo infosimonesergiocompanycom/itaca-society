@@ -180,7 +180,7 @@ export default async function MemberAreaPage({
             {(s === "expired" || (s === "active" && daysLeft !== null && daysLeft <= 30)) && (
               <div className="mx-auto mt-6 max-w-[380px] bg-travertino p-6 text-center">
                 <p className="text-[0.9375rem]">
-                  {s === "expired" ? "La tessera è scaduta." : `La tessera scade tra ${daysLeft} giorni.`} Rinnova per altri dodici mesi.
+                  {s === "expired" ? "La tessera è scaduta." : daysLeft === 0 ? "La tessera scade oggi." : daysLeft === 1 ? "La tessera scade domani." : `La tessera scade tra ${daysLeft} giorni.`} Rinnova per altri dodici mesi.
                 </p>
                 {mode !== "disabled" && (
                   <div className="mt-4 flex justify-center">
