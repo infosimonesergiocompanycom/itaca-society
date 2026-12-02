@@ -119,11 +119,16 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   if (!member || !(await verifyPassword(password, member.password_hash))) {
     return { error: "Email o password non corrette.", values: { email } };
   }
+  const isAdmin = adminEmails().includes(member.email) || member.role === "admin";
+  if (str(fd, "area") === "admin") {
+    // Porta dell'amministrazione: entra solo chi ha il ruolo, gli altri restano fuori senza aprire una sessione
+    if (!isAdmin) return { error: "Questo indirizzo non ha accesso all'amministrazione. I soci entrano dall'Area Soci.", values: { email } };
+    await startSession(member.id);
+    redirect("/admin");
+  }
   await startSession(member.id);
   const next = str(fd, "next");
-  // Senza una destinazione precisa, chi amministra arriva direttamente all'amministrazione
-  const isAdmin = adminEmails().includes(member.email) || member.role === "admin";
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : isAdmin ? "/admin" : "/area-soci");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/area-soci");
 }
 
 export async function logoutAction(fd?: FormData) {

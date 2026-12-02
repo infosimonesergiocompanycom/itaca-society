@@ -19,7 +19,7 @@ export function Header({ member }: { member: HeaderMember }) {
   useEffect(() => setDrawerOpen(false), [pathname]);
 
   // Sulla homepage l'header sta sopra la copertina scura: testo e pillole in versione chiara
-  const onDark = pathname === "/";
+  const onDark = pathname === "/" || pathname === "/admin/accedi";
 
   const pill = onDark ? "pill bg-calce text-carbone hover:bg-terracotta hover:text-calce" : "pill bg-carbone text-calce hover:bg-terracotta";
 
@@ -48,7 +48,7 @@ export function Header({ member }: { member: HeaderMember }) {
           {onDark ? <span aria-hidden /> : <Logo className="text-[0.85rem] sm:text-[1.15rem]" />}
 
           <div className="flex items-center justify-end gap-2">
-            {member ? (
+            {pathname === "/admin/accedi" ? null : member ? (
               <>
                 {member.role === "admin" && (
                   <Link href="/admin" className={cn(pill, "hidden md:inline-flex")}>

@@ -52,6 +52,9 @@ export function Footer() {
             <a href={social.spotify.url} target="_blank" rel="noopener noreferrer" className="hover:text-terracotta">
               Spotify
             </a>
+            <Link href="/admin/accedi" className="hover:text-terracotta">
+              Amministrazione
+            </Link>
           </span>
           <p className="normal-case tracking-normal">
             © 2026 {association.name} · {association.address} · C.F. {association.fiscalCode} · P.IVA {association.vat}

@@ -82,8 +82,9 @@ export async function requireMember(next?: string): Promise<Member> {
 }
 
 export async function requireAdmin(): Promise<Member> {
-  const m = await requireMember("/admin");
-  // Account senza permessi: l'Area Soci spiega perché e permette di cambiare account
-  if (m.role !== "admin") redirect("/area-soci?admin=negato");
+  const m = await currentMember();
+  // L'amministrazione ha una porta propria; un account senza permessi viene avvisato lì
+  if (!m) redirect("/admin/accedi");
+  if (m.role !== "admin") redirect("/admin/accedi?negato=1");
   return m;
 }

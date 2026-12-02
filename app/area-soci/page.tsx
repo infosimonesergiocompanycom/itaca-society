@@ -91,7 +91,7 @@ export default async function MemberAreaPage({
               l&apos;indirizzo amministratore.
             </p>
             <form action={logoutAction}>
-              <input type="hidden" name="next" value="/accedi?next=/admin" />
+              <input type="hidden" name="next" value="/admin/accedi" />
               <SubmitButton className="bg-carbone px-5 py-2.5 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-calce hover:bg-terracotta" pending="Uscita…">
                 Esci e cambia account
               </SubmitButton>
