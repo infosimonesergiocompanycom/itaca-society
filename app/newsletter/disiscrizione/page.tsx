@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import Link from "next/link";
 import { unsubscribeNewsletterAction } from "@/app/actions";
-import { findByToken } from "@/lib/server/newsletter";
+import { emailForToken } from "@/lib/server/crm";
 
 export const metadata: Metadata = { title: "Disiscrizione", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -13,7 +13,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<{ t?: string; esito?: string }> }) {
   const { t = "", esito } = await searchParams;
-  const sub = t ? await findByToken(t) : null;
+  const found = t ? await emailForToken(t) : null;
+  const sub = found ? { email: found.email, unsubscribed_at: found.unsubscribed ? "si" : null } : null;
 
   let body: React.ReactNode;
   if (esito === "ok" || (sub && sub.unsubscribed_at)) {

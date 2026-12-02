@@ -2,6 +2,7 @@ import { currentMember } from "@/lib/server/auth";
 import { listMembers, sponsorContacts, standing, standingLabel } from "@/lib/server/members";
 import { activeSubscribers } from "@/lib/server/newsletter";
 import { siteUrl } from "@/lib/server/config";
+import { kindLabel, listContacts } from "@/lib/server/crm";
 
 const esc = (v: string | null | undefined) => {
   const s = String(v ?? "");
@@ -43,7 +44,23 @@ export async function GET(req: Request) {
     );
   }
 
-  if (new URL(req.url).searchParams.get("tipo") === "newsletter") {
+  const params = new URL(req.url).searchParams;
+  if (params.get("tipo") === "contatti") {
+    const list = await listContacts({
+      q: params.get("q") ?? undefined,
+      tipo: params.get("tipo_contatto") ?? params.get("t") ?? undefined,
+      consenso: params.get("consenso") ?? undefined,
+      interesse: params.get("interesse") ?? undefined,
+      tag: params.get("tag") ?? undefined,
+    });
+    return csvResponse(
+      ["Nome", "Email", "Tipo", "Tessera", "Scadenza", "Newsletter", "Comune", "Telefono", "Interessi", "Presenze", "Etichette"],
+      list.map((c) => [c.name, c.email, kindLabel[c.kind], c.cardNumber, c.paidUntil, yesNo(c.newsletter), c.city, c.phone, c.interests.join(", "), String(c.checkins), c.tags.join(", ")]),
+      `contatti-${date}.csv`,
+    );
+  }
+
+  if (params.get("tipo") === "newsletter") {
     const [subs, members] = await Promise.all([activeSubscribers(), listMembers()]);
     const base = siteUrl();
     const rows = new Map<string, (string | null | undefined)[]>();

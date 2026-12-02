@@ -96,6 +96,85 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   unsubscribed_at TIMESTAMPTZ
 );
+
+CREATE TABLE IF NOT EXISTS unsubscribe_tokens (
+  email TEXT PRIMARY KEY,
+  token TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS crm_notes (
+  id         TEXT PRIMARY KEY,
+  email      TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  author     TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS crm_notes_email ON crm_notes (email);
+
+CREATE TABLE IF NOT EXISTS crm_tags (
+  email TEXT NOT NULL,
+  tag   TEXT NOT NULL,
+  PRIMARY KEY (email, tag)
+);
+
+CREATE TABLE IF NOT EXISTS campaigns (
+  id          TEXT PRIMARY KEY,
+  subject     TEXT NOT NULL DEFAULT '',
+  preheader   TEXT NOT NULL DEFAULT '',
+  body        TEXT NOT NULL DEFAULT '',
+  image       TEXT,
+  cta_label   TEXT,
+  cta_url     TEXT,
+  audience    TEXT NOT NULL DEFAULT 'consenso',
+  interest    TEXT,
+  tag         TEXT,
+  status      TEXT NOT NULL DEFAULT 'draft',
+  total       INTEGER NOT NULL DEFAULT 0,
+  sent        INTEGER NOT NULL DEFAULT 0,
+  failed      INTEGER NOT NULL DEFAULT 0,
+  created_by  TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  started_at  TIMESTAMPTZ,
+  finished_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS campaign_recipients (
+  campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  email       TEXT NOT NULL,
+  name        TEXT,
+  status      TEXT NOT NULL DEFAULT 'pending',
+  error       TEXT,
+  sent_at     TIMESTAMPTZ,
+  PRIMARY KEY (campaign_id, email)
+);
+
+CREATE TABLE IF NOT EXISTS email_log (
+  id         TEXT PRIMARY KEY,
+  email      TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  subject    TEXT NOT NULL,
+  ref        TEXT,
+  ok         BOOLEAN NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS email_log_email ON email_log (email);
+
+CREATE TABLE IF NOT EXISTS automations (
+  key        TEXT PRIMARY KEY,
+  enabled    BOOLEAN NOT NULL DEFAULT true,
+  subject    TEXT,
+  body       TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS automation_sends (
+  key     TEXT NOT NULL,
+  email   TEXT NOT NULL,
+  ref     TEXT NOT NULL,
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (key, email, ref)
+)
 `;
 
 async function createDriver(): Promise<Driver> {

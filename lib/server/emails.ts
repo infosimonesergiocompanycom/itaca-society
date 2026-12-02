@@ -5,10 +5,16 @@ import { bankTransfer } from "@/data/itacaData";
 import { paymentReason } from "@/lib/payment-reason";
 import { longDate } from "@/lib/format";
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Impaginazione comune: fondo bianco, Georgia come ripiego di Newsreader, una sola azione. */
-function layout(title: string, paragraphs: string[], action?: { label: string; href: string }, rows?: [string, string][]) {
+export function layout(
+  title: string,
+  paragraphs: string[],
+  action?: { label: string; href: string },
+  rows?: [string, string][],
+  extra?: { footerHtml?: string; preheader?: string; image?: string; bodyHtml?: string },
+) {
   const table = rows
     ? `<table role="presentation" style="width:100%;border-collapse:collapse;margin:20px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px">${rows
         .map(
@@ -21,20 +27,22 @@ function layout(title: string, paragraphs: string[], action?: { label: string; h
     ? `<p style="margin:28px 0"><a href="${esc(action.href)}" style="display:inline-block;background:#231f20;color:#ffffff;text-decoration:none;padding:12px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:0.12em;text-transform:uppercase">${esc(action.label)}</a></p>`
     : "";
   return `<!doctype html><html lang="it"><body style="margin:0;background:#ffffff;color:#231f20">
+${extra?.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(extra.preheader)}</div>` : ""}
 <div style="max-width:560px;margin:0 auto;padding:40px 24px;font-family:Georgia,'Times New Roman',serif">
 <p style="font-family:'Courier New',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin:0 0 24px"><span style="color:#b5613a">/</span> Itaca Society</p>
 <h1 style="font-weight:400;font-size:28px;line-height:1.15;margin:0 0 20px">${esc(title)}</h1>
-${paragraphs.map((p) => `<p style="font-size:16px;line-height:1.5;margin:0 0 14px">${esc(p)}</p>`).join("")}
+${extra?.image ? `<img src="${esc(extra.image)}" alt="" width="512" style="display:block;width:100%;max-width:512px;height:auto;margin:0 0 24px" />` : ""}
+${extra?.bodyHtml ?? paragraphs.map((p) => `<p style="font-size:16px;line-height:1.5;margin:0 0 14px">${esc(p)}</p>`).join("")}
 ${table}${button}
-<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#5d5755;border-top:1px solid #e4e1dc;padding-top:16px;margin-top:32px">Itaca Society · Associazione culturale · Pietrasanta (LU) · «live the journey»</p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#5d5755;border-top:1px solid #e4e1dc;padding-top:16px;margin-top:32px">Itaca Society · Associazione culturale · Pietrasanta (LU) · «live the journey»${extra?.footerHtml ? `<br />${extra.footerHtml}` : ""}</p>
 </div></body></html>`;
 }
 
-function plain(title: string, paragraphs: string[], action?: { label: string; href: string }, rows?: [string, string][]) {
+export function plain(title: string, paragraphs: string[], action?: { label: string; href: string }, rows?: [string, string][]) {
   return [title, "", ...paragraphs, ...(rows ? ["", ...rows.map(([k, v]) => `${k}: ${v}`)] : []), ...(action ? ["", `${action.label}: ${action.href}`] : []), "", "Itaca Society · Pietrasanta (LU)"].join("\n");
 }
 
-function build(title: string, paragraphs: string[], action?: { label: string; href: string }, rows?: [string, string][]) {
+export function build(title: string, paragraphs: string[], action?: { label: string; href: string }, rows?: [string, string][]) {
   return { html: layout(title, paragraphs, action, rows), text: plain(title, paragraphs, action, rows) };
 }
 
@@ -75,7 +83,7 @@ export async function notifyApproved(m: Member) {
       ["Causale", paymentReason(m)],
     ],
   );
-  return sendMail({ to: m.email, subject: "La tua domanda è stata accolta", ...body });
+  return sendMail({ to: m.email, subject: "La tua domanda è stata accolta", ...body, log: { kind: "approvazione" } });
 }
 
 /** Al socio: quota registrata, tessera attiva. */
@@ -91,7 +99,7 @@ export async function notifyActivated(m: Member) {
       ["Valida fino al", m.paid_until ? longDate(m.paid_until) : "—"],
     ],
   );
-  return sendMail({ to: m.email, subject: "La tua tessera Itaca Society è attiva", ...body });
+  return sendMail({ to: m.email, subject: "La tua tessera Itaca Society è attiva", ...body, log: { kind: "tessera_attiva" } });
 }
 
 /** Al socio: link per scegliere una nuova password. */
@@ -105,5 +113,5 @@ export async function sendPasswordReset(m: Member, token: string, ttlMinutes: nu
     ],
     { label: "Scegli una nuova password", href: link },
   );
-  return sendMail({ to: m.email, subject: "Reimposta la password di Itaca Society", ...body });
+  return sendMail({ to: m.email, subject: "Reimposta la password di Itaca Society", ...body, log: { kind: "reset_password" } });
 }

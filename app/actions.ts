@@ -24,7 +24,9 @@ import {
   standing,
 } from "@/lib/server/members";
 import { createCheckout } from "@/lib/server/payments";
-import { subscribe, unsubscribe } from "@/lib/server/newsletter";
+import { subscribe } from "@/lib/server/newsletter";
+import { unsubscribeEverywhere } from "@/lib/server/crm";
+import { welcomeSubscriber } from "@/lib/server/automations";
 
 export type FormState = {
   error?: string;
@@ -277,6 +279,7 @@ export async function subscribeNewsletterAction(_prev: NewsletterState, fd: Form
   }
   try {
     await subscribe(email, "footer");
+    after(() => welcomeSubscriber(email));
   } catch (err) {
     console.error("newsletter", err);
     return { status: "error", message: "Non è stato possibile completare l'iscrizione. Riprova tra poco.", email };
@@ -286,7 +289,7 @@ export async function subscribeNewsletterAction(_prev: NewsletterState, fd: Form
 
 export async function unsubscribeNewsletterAction(fd: FormData) {
   const token = str(fd, "t");
-  const ok = token ? await unsubscribe(token) : false;
+  const ok = token ? await unsubscribeEverywhere(token) : false;
   redirect(`/newsletter/disiscrizione?t=${encodeURIComponent(token)}&esito=${ok ? "ok" : "errore"}`);
 }
 

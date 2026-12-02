@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { publishedEvents } from "@/data/itacaData";
 import { requireAdmin } from "@/lib/server/auth";
 import { checkinCounts, todayIso } from "@/lib/server/members";
@@ -25,10 +25,8 @@ export default async function CheckinPage() {
 
   return (
     <div className="px-4 pb-24 pt-28 sm:px-6 sm:pt-32">
-      <Link href="/admin" className="text-[0.8125rem] font-semibold hover:underline hover:underline-offset-4">
-        ← Amministrazione
-      </Link>
-      <h1 className="mt-4 text-[1.9rem] font-semibold sm:text-[2.7rem]">Controllo ingressi</h1>
+      <AdminNav active="ingressi" />
+      <h1 className=" text-[1.9rem] font-semibold sm:text-[2.7rem]">Controllo ingressi</h1>
       <p className="mb-10 mt-2 text-[0.9375rem] text-tortora">
         Scegli l&apos;evento e inquadra il QR della tessera. Ogni socio viene registrato una sola volta per evento.
       </p>

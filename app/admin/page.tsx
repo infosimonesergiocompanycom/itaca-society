@@ -5,6 +5,7 @@ import Link from "next/link";
 import { approveAction, deleteMemberAction, logoutAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
 import { requireAdmin } from "@/lib/server/auth";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
 import { canRecordPayment, listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
 import { cn, shortDate } from "@/lib/format";
@@ -40,6 +41,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="px-4 pb-24 pt-28 sm:px-6 sm:pt-32">
+      <AdminNav active="soci" />
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="text-[1.9rem] font-semibold sm:text-[2.7rem]">Amministrazione</h1>
