@@ -8,6 +8,8 @@ import { X } from "lucide-react";
 import { drawerLinks, kavafis, photos, social } from "@/data/itacaData";
 import type { HeaderMember } from "./Header";
 import { useLockBody } from "@/lib/useLockBody";
+import { logoutAction } from "@/app/actions";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { EASE } from "@/lib/motion";
 import { BrandMark, Logo } from "@/components/ui/Logo";
 
@@ -76,6 +78,11 @@ export function MenuDrawer({ open, onClose, member }: { open: boolean; onClose: 
                       Amministrazione
                     </Link>
                   )}
+                  <form action={logoutAction}>
+                    <SubmitButton className="link-underline pb-1 text-carbone" pending="Uscita…">
+                      Esci
+                    </SubmitButton>
+                  </form>
                 </>
               ) : (
                 <Link href="/accedi" onClick={close} className="link-underline pb-1 text-carbone">

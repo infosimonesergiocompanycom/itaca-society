@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { verifyCf } from "@/lib/codiceFiscale";
 import { activeSubscribers } from "@/lib/server/newsletter";
 import Link from "next/link";
-import { approveAction, deleteMemberAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
+import { approveAction, deleteMemberAction, logoutAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
 import { requireAdmin } from "@/lib/server/auth";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
@@ -48,6 +48,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <form action={logoutAction}>
+            <SubmitButton className="border border-carbone/40 px-5 py-2.5 text-[0.8125rem] font-semibold hover:border-carbone" pending="Uscita…">
+              Esci
+            </SubmitButton>
+          </form>
           <Link href="/admin/ingressi" className="bg-carbone px-5 py-2.5 text-[0.8125rem] font-semibold text-calce hover:bg-carbone/80">
             Controllo ingressi
           </Link>
