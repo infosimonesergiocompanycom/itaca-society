@@ -63,19 +63,9 @@ export const brandPhotos = {
   statua: "/foto/statua-cielo.jpg",
 } as const;
 
-/** Immagini di supporto: luoghi del territorio (public/foto, Wikimedia Commons) e fotografie Unsplash ad alta risoluzione. */
+/** Immagini di supporto: fotografie Unsplash ad alta risoluzione, usate solo negli eventi in bozza. */
 export const photos = {
   ...brandPhotos,
-  // Territorio: Apuane, cave, Marina di Pietrasanta, Forte dei Marmi (crediti in /crediti)
-  procintoAlba: "/foto/alba-procinto.jpg",
-  procinto: "/foto/natura-procinto.jpg",
-  procintoVetta: "/foto/cammini-procinto.jpg",
-  monteForato: "/foto/monte-forato.jpg",
-  marmoCave: "/foto/marmo-cave.jpg",
-  marmoParete: "/foto/marmo-parete.jpg",
-  marinaTramonto: "/foto/marina-tramonto.jpg",
-  marinaOnde: "/foto/marina-onde.jpg",
-  pontile: "/foto/pontile-forte.jpg",
   // Temi
   giradischi: unsplash("1458560871784-56d23406c091", 2400),
   vinile: unsplash("1603048588665-791ca8aea617", 2400),
@@ -253,7 +243,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: "Instagram", href: "https://www.instagram.com/itaca_society/" },
       { label: "Spotify", href: "https://open.spotify.com/user/31tq65mu6jbbgisoebjez7ahm2ym" },
       { label: "Privacy", href: "/privacy" },
-      { label: "Crediti fotografici", href: "/crediti" },
     ],
   },
 ];
@@ -603,7 +592,7 @@ export const events: ItacaEvent[] = [
     place: "Pietrasanta",
     room: "Ritrovo in Piazza del Duomo",
     category: "Arte & Design",
-    image: photos.marmoParete,
+    image: brandPhotos.portico,
     excerpt: "Una mattina tra laboratori di scultura e fonderie artistiche, con chi lavora la pietra da generazioni.",
     bozza: true,
     seats: 16,
@@ -629,7 +618,7 @@ export const events: ItacaEvent[] = [
     place: "Alpi Apuane",
     room: "Partenza da Stazzema",
     category: "Wellness",
-    image: photos.procintoAlba,
+    image: brandPhotos.scoglio,
     excerpt: "Tre ore di cammino con una guida, colazione in quota e respirazione guidata davanti alla valle.",
     bozza: true,
     seats: 12,
@@ -681,7 +670,7 @@ export const events: ItacaEvent[] = [
     place: "Alpi Apuane",
     room: "Rifugio",
     category: "Wellness",
-    image: photos.monteForato,
+    image: brandPhotos.battigia,
     excerpt: "Cammino, meditazione e un pranzo consumato in silenzio. Alla sera, il cerchio della parola accanto al fuoco.",
     bozza: true,
     seats: 14,
@@ -880,7 +869,7 @@ export const articles: Article[] = [
     date: "2026-11-12",
     readTime: "6 minuti",
     excerpt: "Nelle botteghe di Pietrasanta un blocco può restare in attesa per anni. Una mattina con chi sa aspettare la forma giusta.",
-    image: photos.marmoCave,
+    image: brandPhotos.colonne,
     body: [
       "Alle sette del mattino le serrande delle botteghe di Pietrasanta si alzano una dopo l'altra. Il primo suono è quello dell'acqua che scorre sui banchi, poi arriva il ritmo regolare degli scalpelli. La città lavora il marmo da secoli e conserva, in questo rumore, una sua forma di pazienza.",
       "In un'epoca in cui tutto si misura in giorni, le botteghe custodiscono un tempo diverso, fatto di tentativi, di misure prese a mano, di errori che non si possono cancellare.",

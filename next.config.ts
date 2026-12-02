@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
       { source: "/luoghi", destination: "/formati", permanent: false },
       { source: "/journal/:path*", destination: "/musica", permanent: false },
       { source: "/journal", destination: "/musica", permanent: false },
+      { source: "/crediti", destination: "/", permanent: true },
       { source: "/anteprima/:path*", destination: "/", permanent: false },
       { source: "/formati/retreats", destination: "/formati", permanent: false },
       { source: "/luoghi/:slug", destination: "/formati", permanent: false },
