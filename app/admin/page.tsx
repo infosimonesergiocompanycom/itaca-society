@@ -4,7 +4,7 @@ import { activeSubscribers } from "@/lib/server/newsletter";
 import Link from "next/link";
 import { approveAction, manualPaymentAction, rejectAction, suspendAction } from "@/app/actions";
 import { requireAdmin } from "@/lib/server/auth";
-import { formatFee, paymentMode } from "@/lib/server/config";
+import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
 import { listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
 import { cn, shortDate } from "@/lib/format";
 
@@ -43,7 +43,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <div>
           <h1 className="text-[1.9rem] font-semibold sm:text-[2.7rem]">Amministrazione</h1>
           <p className="mt-2 text-[0.9375rem] text-tortora">
-            Domande di ammissione, libro soci e quote · pagamenti online: {paymentMode() === "stripe" ? "Stripe attivo" : paymentMode() === "demo" ? "modalità di prova" : "non attivi"}
+            Domande di ammissione, libro soci e quote · pagamenti online: {paymentMode() === "stripe" ? (stripeTestMode() ? "Stripe in prova (i soci vedono solo il bonifico)" : "Stripe attivo") : paymentMode() === "demo" ? "modalità di prova" : "non attivi"}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

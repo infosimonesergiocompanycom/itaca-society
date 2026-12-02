@@ -38,6 +38,22 @@ export function paymentMode(): PaymentMode {
   return "disabled";
 }
 
+/** Chiave Stripe di prova (sandbox): i pagamenti non sono reali. */
+export function stripeTestMode(): boolean {
+  return /_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+}
+
+/**
+ * Modalità di pagamento mostrata a un socio. Con le chiavi Stripe di prova il pagamento online
+ * resta nascosto ai soci (vedono solo il bonifico): lo usano gli amministratori, oppure chi apre
+ * l'Area Soci con ?prova=1, per provare il percorso senza che un socio vero paghi in sandbox.
+ */
+export function paymentModeFor(member: { role: string }, trial = false): PaymentMode {
+  const mode = paymentMode();
+  if (mode === "stripe" && stripeTestMode() && member.role !== "admin" && !trial) return "disabled";
+  return mode;
+}
+
 export function formatFee(cents = MEMBERSHIP_FEE_CENTS) {
   const euros = cents / 100;
   return `${Number.isInteger(euros) ? euros : euros.toFixed(2).replace(".", ",")} €`;

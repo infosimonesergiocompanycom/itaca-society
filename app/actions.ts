@@ -8,7 +8,7 @@ import { consumeResetToken, createResetToken, RESET_TTL_MINUTES } from "@/lib/se
 import { redirect } from "next/navigation";
 import { endSession, hashPassword, requireAdmin, requireMember, startSession, verifyPassword } from "@/lib/server/auth";
 import { verifyCardToken } from "@/lib/server/card";
-import { MEMBERSHIP_FEE_CENTS, paymentMode } from "@/lib/server/config";
+import { MEMBERSHIP_FEE_CENTS, paymentModeFor } from "@/lib/server/config";
 import {
   approveMember,
   createMember,
@@ -129,12 +129,12 @@ export async function logoutAction(fd?: FormData) {
 
 /* -------------------------------- Pagamento ------------------------------- */
 
-export async function startPaymentAction() {
+export async function startPaymentAction(fd?: FormData) {
   const member = await requireMember();
   const s = standing(member);
   if (s !== "awaiting_payment" && s !== "expired" && s !== "active") redirect("/area-soci");
 
-  const mode = paymentMode();
+  const mode = paymentModeFor(member, fd?.get("prova") === "1");
   if (mode === "stripe") {
     redirect(await createCheckout(member));
   }

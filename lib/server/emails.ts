@@ -1,5 +1,5 @@
 import type { Member } from "./members";
-import { formatFee, paymentMode, siteUrl } from "./config";
+import { formatFee, paymentModeFor, siteUrl } from "./config";
 import { notifyEmails, sendMail } from "./mail";
 import { bankTransfer } from "@/data/itacaData";
 import { paymentReason } from "@/lib/payment-reason";
@@ -62,11 +62,11 @@ export async function notifyApproved(m: Member) {
     `Benvenuto in Itaca Society, ${m.first_name}`,
     [
       "Il Consiglio Direttivo ha accolto la tua domanda di ammissione.",
-      paymentMode() === "stripe"
+      paymentModeFor(m) === "stripe"
         ? `Per attivare la tessera digitale versa la quota associativa di ${formatFee()}. Il modo più rapido è pagare online dalla tua Area Soci, con carta, Apple Pay, Google Pay o PayPal: la tessera si attiva subito. In alternativa puoi fare un bonifico usando esattamente la causale qui sotto; in quel caso la tessera si attiva appena registriamo il versamento.`
         : `Per attivare la tessera digitale versa la quota associativa di ${formatFee()} con un bonifico, usando esattamente la causale qui sotto. Appena registriamo il versamento, la tessera si attiva nella tua Area Soci.`,
     ],
-    { label: paymentMode() === "stripe" ? "Paga la quota online" : "Vai alla tua Area Soci", href: `${siteUrl()}/area-soci` },
+    { label: paymentModeFor(m) === "stripe" ? "Paga la quota online" : "Vai alla tua Area Soci", href: `${siteUrl()}/area-soci` },
     [
       ["Numero di tessera", m.card_number ?? "—"],
       ["Intestatario", `${bankTransfer.beneficiary} · ${bankTransfer.bank}`],

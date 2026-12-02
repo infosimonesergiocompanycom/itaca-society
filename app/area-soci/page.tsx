@@ -6,7 +6,7 @@ import { logoutAction, startPaymentAction, updateConsentsAction } from "@/app/ac
 import { consentNote, consentTexts } from "@/lib/consents";
 import { requireMember } from "@/lib/server/auth";
 import { cardQrSvg } from "@/lib/server/card";
-import { formatFee, paymentMode } from "@/lib/server/config";
+import { formatFee, paymentModeFor, stripeTestMode } from "@/lib/server/config";
 import { checkinsFor, paymentsFor, standing, standingLabel, todayIso, type Standing } from "@/lib/server/members";
 import { cn, dateParts, shortDate } from "@/lib/format";
 import { PageTitle } from "@/components/house/HouseBlocks";
@@ -28,9 +28,10 @@ const notices: Record<string, string> = {
   "non-attivo": "Il pagamento online non è ancora attivo: puoi versare la quota con bonifico, usando i dati qui sotto.",
 };
 
-function PayButton({ label }: { label: string }) {
+function PayButton({ label, trial }: { label: string; trial?: boolean }) {
   return (
     <form action={startPaymentAction}>
+      {trial && <input type="hidden" name="prova" value="1" />}
       <button
         type="submit"
         className="bg-carbone px-6 py-3 text-[0.875rem] font-semibold text-calce transition-colors duration-300 hover:bg-carbone/80"
@@ -44,14 +45,16 @@ function PayButton({ label }: { label: string }) {
 export default async function MemberAreaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ benvenuto?: string; pagamento?: string; consensi?: string; password?: string; admin?: string }>;
+  searchParams: Promise<{ benvenuto?: string; pagamento?: string; consensi?: string; password?: string; admin?: string; prova?: string }>;
 }) {
   const member = await requireMember();
   const params = await searchParams;
   const s = standing(member);
   const [payments, checkins] = await Promise.all([paymentsFor(member.id), checkinsFor(member.id)]);
   const qr = member.card_number && (s === "active" || s === "expired") ? await cardQrSvg(member.id) : null;
-  const mode = paymentMode();
+  const trial = params.prova === "1";
+  const mode = paymentModeFor(member, trial);
+  const testNote = mode === "stripe" && stripeTestMode();
   const fee = formatFee();
   const today = todayIso();
   const upcoming = publishedEvents(today).slice(0, 6);
@@ -146,10 +149,11 @@ export default async function MemberAreaPage({
                       {mode !== "disabled" && (
                         <>
                           <div className="mt-6">
-                            <PayButton label={`Paga ${fee} online`} />
+                            <PayButton label={`Paga ${fee} online`} trial={trial} />
                             <p className="mt-3 text-xs text-tortora">Carta, Apple Pay, Google Pay o PayPal · pagamento sicuro con Stripe</p>
                           </div>
                           {mode === "demo" && <p className="mt-3 text-xs text-tortora">Modalità di prova: nessun addebito reale.</p>}
+                          {testNote && <p className="mt-3 text-xs text-terracotta">Stripe in modalità di prova: usa la carta 4242 4242 4242 4242, nessun addebito reale.</p>}
                           <p className="mt-6 text-sm text-tortora">Oppure con bonifico:</p>
                         </>
                       )}
@@ -171,7 +175,7 @@ export default async function MemberAreaPage({
                 </p>
                 {mode !== "disabled" && (
                   <div className="mt-4 flex justify-center">
-                    <PayButton label={`Rinnova · ${fee}`} />
+                    <PayButton label={`Rinnova · ${fee}`} trial={trial} />
                   </div>
                 )}
                 <div className="mt-4">
