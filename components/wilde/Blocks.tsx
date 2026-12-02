@@ -3,7 +3,6 @@ import Link from "next/link";
 import { cn } from "@/lib/format";
 import { Reveal } from "@/components/ui/Reveal";
 import { ParallaxImage } from "@/components/ui/ParallaxImage";
-import { PillNav } from "@/components/layout/PillNav";
 
 /* -------------------------------------------------------------------------- */
 /*  Apertura di pagina: titolo grande, sottotitolo, foto con navigazione       */
@@ -54,16 +53,9 @@ export function Hero({
           </ul>
         )}
       </Reveal>
-      {image ? (
+      {image && (
         <div className="relative mt-10 h-[62vh] min-h-[380px] overflow-hidden sm:h-[72vh]">
           <ParallaxImage src={image} alt={alt} className="h-full w-full" priority strength={6} />
-          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2">
-            <PillNav />
-          </div>
-        </div>
-      ) : (
-        <div className="mt-8">
-          <PillNav onLight />
         </div>
       )}
     </section>
