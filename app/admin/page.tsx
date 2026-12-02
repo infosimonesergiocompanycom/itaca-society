@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { verifyCf } from "@/lib/codiceFiscale";
 import { activeSubscribers } from "@/lib/server/newsletter";
 import Link from "next/link";
-import { approveAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
+import { approveAction, deleteMemberAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
 import { requireAdmin } from "@/lib/server/auth";
 import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
 import { canRecordPayment, listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
@@ -23,7 +23,7 @@ const FILTERS: { key: Standing | "all"; label: string }[] = [
 const btn = "border px-3 py-1.5 text-xs font-semibold transition-colors duration-300";
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ stato?: string; q?: string }> }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { stato = "pending", q = "" } = await searchParams;
   const [all, stats, subs] = await Promise.all([listMembers(), memberStats(), activeSubscribers()]);
   // Destinatari newsletter: iscritti dal sito più soci con consenso alle comunicazioni, senza doppioni (come nell'export)
@@ -229,6 +229,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                           <input type="hidden" name="id" value={m.id} />
                           <button className={cn(btn, "border-carbone/40 text-tortora hover:border-carbone")}>Sospendi</button>
                         </form>
+                      )}
+                      {m.id !== admin.id && (
+                        <details className="relative">
+                          <summary className={cn(btn, "cursor-pointer list-none border-transparent text-terracotta underline underline-offset-4 hover:text-carbone")}>
+                            Elimina
+                          </summary>
+                          <form action={deleteMemberAction} className="mt-2 max-w-[16rem] border border-terracotta/40 bg-calce p-3 text-xs leading-snug">
+                            <input type="hidden" name="id" value={m.id} />
+                            <p>Elimina definitivamente {m.first_name} {m.last_name}, con quote, presenze e consensi. L&apos;operazione non si può annullare.</p>
+                            <button className={cn(btn, "mt-3 border-terracotta bg-terracotta text-calce hover:bg-terracotta/85")}>Conferma eliminazione</button>
+                          </form>
+                        </details>
                       )}
                     </div>
                   </td>

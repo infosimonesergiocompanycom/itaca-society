@@ -12,6 +12,7 @@ import { MEMBERSHIP_FEE_CENTS, paymentModeFor } from "@/lib/server/config";
 import {
   approveMember,
   createMember,
+  deleteMember,
   findMemberByEmail,
   findMemberById,
   recordCheckin,
@@ -189,6 +190,13 @@ export async function manualPaymentAction(fd: FormData) {
       if (m) await notifyActivated(m);
     });
   }
+  revalidatePath("/admin");
+}
+
+export async function deleteMemberAction(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = str(fd, "id");
+  if (id && id !== admin.id) await deleteMember(id);
   revalidatePath("/admin");
 }
 

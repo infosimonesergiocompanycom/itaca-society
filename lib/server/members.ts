@@ -148,9 +148,15 @@ export async function listMembers(filter?: MemberStatus) {
 
 /** Accoglie la domanda e assegna il numero di tessera. Restituisce true solo se lo stato è cambiato. */
 export async function approveMember(id: string, adminId: string): Promise<boolean> {
-  const seq = await one<{ n: string }>(`SELECT nextval('card_seq')::text AS n`);
+  // Numerazione progressiva per anno, ripartendo dal numero più alto ancora presente nel libro soci.
   const year = new Date().getFullYear();
-  const number = `IS-${year}-${String(seq?.n ?? "0").padStart(4, "0")}`;
+  const prefix = `IS-${year}-`;
+  const last = await one<{ n: string }>(
+    `SELECT coalesce(max(substring(card_number from ${prefix.length + 1})::int), 0)::text AS n
+     FROM members WHERE card_number LIKE $1`,
+    [`${prefix}%`],
+  );
+  const number = `${prefix}${String(Number(last?.n ?? "0") + 1).padStart(4, "0")}`;
   const rows = await sql(
     `UPDATE members SET status = 'approved', approved_at = now(), decided_by = $2,
        card_number = COALESCE(card_number, $3)
@@ -158,6 +164,11 @@ export async function approveMember(id: string, adminId: string): Promise<boolea
     [id, adminId, number],
   );
   return rows.length > 0;
+}
+
+/** Elimina definitivamente un socio con quote, presenze e consensi (cancellazione a cascata). */
+export async function deleteMember(id: string) {
+  await sql(`DELETE FROM members WHERE id = $1`, [id]);
 }
 
 export async function setMemberStatus(id: string, status: "rejected" | "suspended", adminId: string) {
