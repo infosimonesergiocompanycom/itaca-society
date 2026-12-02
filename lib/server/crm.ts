@@ -121,6 +121,44 @@ export async function allInterests(): Promise<string[]> {
   return [...new Set(rows.flatMap((r) => r.interests.split(",").map((s) => s.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "it"));
 }
 
+/* ---------------------------------- Compleanni --------------------------------- */
+
+export type Birthday = { email: string; name: string; date: string; inDays: number; age: number; kind: Standing; noGreetings: boolean };
+
+/** Soci ammessi che compiono gli anni nei prossimi giorni, dal più vicino. */
+export async function upcomingBirthdays(days = 14): Promise<Birthday[]> {
+  const rows = await sql<{ email: string; first_name: string; last_name: string; birth_date: string; status: string; paid_until: string | null; no_greet: boolean }>(
+    `SELECT m.email, m.first_name, m.last_name, m.birth_date::text AS birth_date, m.status, m.paid_until::text AS paid_until,
+            EXISTS (SELECT 1 FROM crm_tags t WHERE t.email = m.email AND lower(t.tag) = 'no auguri') AS no_greet
+     FROM members m WHERE m.status = 'approved'`,
+  );
+  const today = todayIso();
+  const t0 = Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10));
+  const out: Birthday[] = [];
+  for (const r of rows) {
+    const [by, bm, bd] = r.birth_date.split("-").map(Number);
+    let y = +today.slice(0, 4);
+    const next = (yy: number) => {
+      const leap = (yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0;
+      return Date.UTC(yy, bm - 1, bm === 2 && bd === 29 && !leap ? 28 : bd);
+    };
+    let t = next(y);
+    if (t < t0) t = next(++y);
+    const inDays = Math.round((t - t0) / 86400000);
+    if (inDays > days) continue;
+    out.push({
+      email: r.email,
+      name: `${r.first_name} ${r.last_name}`,
+      date: new Date(t).toISOString().slice(0, 10),
+      inDays,
+      age: y - by,
+      kind: standing({ status: r.status as never, paid_until: r.paid_until }),
+      noGreetings: r.no_greet,
+    });
+  }
+  return out.sort((a, b) => a.inDays - b.inDays || a.name.localeCompare(b.name, "it"));
+}
+
 /* ---------------------------------- Tag e note --------------------------------- */
 
 export function normalizeTag(t: string) {

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/auth";
-import { allInterests, allTags, kindLabel, listContacts, type ContactFilters } from "@/lib/server/crm";
+import { allInterests, allTags, kindLabel, listContacts, upcomingBirthdays, type ContactFilters } from "@/lib/server/crm";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { cn, shortDate } from "@/lib/format";
+import { cn, longDate, shortDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Contatti", robots: { index: false } };
 
@@ -28,7 +28,7 @@ const kindStyle: Record<string, string> = {
 export default async function ContactsPage({ searchParams }: { searchParams: Promise<ContactFilters> }) {
   await requireAdmin();
   const f = await searchParams;
-  const [contacts, everyone, tags, interests] = await Promise.all([listContacts(f), listContacts(), allTags(), allInterests()]);
+  const [contacts, everyone, tags, interests, birthdays] = await Promise.all([listContacts(f), listContacts(), allTags(), allInterests(), upcomingBirthdays(14)]);
   const withConsent = everyone.filter((c) => c.newsletter).length;
   const active = Object.entries(f).filter(([, v]) => v && v !== "tutti") as [string, string][];
   // Nell'export «tipo» indica già il tipo di file: il filtro viaggia come «tipo_contatto»
@@ -48,6 +48,28 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
           Esporta questa vista (CSV)
         </a>
       </div>
+
+      {birthdays.length > 0 && (
+        <section className="mt-8 border border-linea" aria-labelledby="compleanni">
+          <h2 id="compleanni" className="border-b border-linea bg-nebbia px-5 py-3 text-[0.9375rem] font-semibold">
+            Compleanni dei prossimi 14 giorni
+          </h2>
+          <ul className="divide-y divide-linea">
+            {birthdays.map((b) => (
+              <li key={b.email} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-3 text-sm">
+                <Link href={`/admin/contatti/${encodeURIComponent(b.email)}`} className="font-semibold underline-offset-4 hover:underline">
+                  {b.name}
+                </Link>
+                <span className="text-tortora">
+                  {b.inDays === 0 ? <strong className="text-terracotta">Oggi</strong> : b.inDays === 1 ? "Domani" : longDate(b.date)} · {b.age} anni
+                  {b.kind !== "active" && ` · ${kindLabel[b.kind].toLowerCase()}, niente email`}
+                  {b.kind === "active" && b.noGreetings && " · etichetta «no auguri», niente email"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <form className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]" role="search">
         <input name="q" defaultValue={f.q} placeholder="Cerca nome, email, comune, tessera…" className="field mt-0 py-2 text-sm" />

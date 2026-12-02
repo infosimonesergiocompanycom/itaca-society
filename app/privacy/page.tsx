@@ -14,7 +14,7 @@ const sections = [
   },
   {
     title: "Gestione del rapporto associativo",
-    text: "I dati servono a valutare la domanda di ammissione, a tenere il libro soci e a gestire quote, tessere e accessi agli eventi. La base giuridica è il rapporto associativo che instauri con la domanda di ammissione e gli obblighi di legge connessi (art. 6, par. 1, lett. b e c del Regolamento UE 2016/679). Senza questi dati non è possibile associarsi.",
+    text: "I dati servono a valutare la domanda di ammissione, a tenere il libro soci e a gestire quote, tessere e accessi agli eventi. La base giuridica è il rapporto associativo che instauri con la domanda di ammissione e gli obblighi di legge connessi (art. 6, par. 1, lett. b e c del Regolamento UE 2016/679). Senza questi dati non è possibile associarsi. Ai soci con tessera attiva inviamo inoltre un messaggio di auguri il giorno del compleanno, sulla base del legittimo interesse dell'associazione a curare il rapporto con i propri soci (art. 6, par. 1, lett. f): puoi chiedere in qualsiasi momento di non riceverlo scrivendo a info@itacasociety.com.",
   },
   {
     title: "Lettere da Itaca (newsletter)",

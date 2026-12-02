@@ -13,7 +13,17 @@ import { longDate, timeLabel } from "@/lib/format";
  * ({nome}, {scadenza}, {tessera}, {quota}, {evento}, {data}, {orario}, {luogo}) vengono sostituiti a ogni invio.
  */
 
-export type AutomationKey = "benvenuto_newsletter" | "sollecito_quota" | "rinnovo_30" | "rinnovo_7" | "tessera_scaduta" | "promemoria_evento";
+export type AutomationKey =
+  | "benvenuto_newsletter"
+  | "sollecito_quota"
+  | "rinnovo_30"
+  | "rinnovo_7"
+  | "tessera_scaduta"
+  | "promemoria_evento"
+  | "compleanno";
+
+/** Etichetta del CRM che esclude un socio dagli auguri di compleanno. */
+export const NO_BIRTHDAY_TAG = "no auguri";
 
 type Def = {
   key: AutomationKey;
@@ -79,6 +89,15 @@ export const automationDefs: Def[] = [
     body: "Ciao {nome}, ti ricordiamo l'appuntamento di domani: {evento}, {data}, {orario}, {luogo}.\n\nAll'ingresso basta mostrare il QR della tua tessera digitale.",
     button: { label: "Apri la tessera", path: "/area-soci" },
     placeholders: ["{nome}", "{evento}", "{data}", "{orario}", "{luogo}"],
+  },
+  {
+    key: "compleanno",
+    title: "Auguri di compleanno",
+    when: "Il giorno del compleanno, ai soci con tessera attiva. Per escludere qualcuno, aggiungi l'etichetta «no auguri» alla sua scheda contatto.",
+    subject: "Buon compleanno, {nome}",
+    body: "Ciao {nome}, oggi è il tuo compleanno e tutta Itaca Society ti manda i suoi auguri.\n\nChe il nuovo anno sia un viaggio pieno di buoni incontri: ti aspettiamo al prossimo appuntamento per brindare insieme.",
+    button: { label: "Il calendario", path: "/eventi" },
+    placeholders: ["{nome}"],
   },
 ];
 
@@ -206,6 +225,22 @@ export async function runAutomations(): Promise<Record<string, number>> {
          AND approved_at <= now() - interval '7 days' AND approved_at > now() - interval '30 days'`,
     );
     for (const m of rows) count("sollecito_quota", await sendOnce(sollecito, m.email, "una-volta", varsFor(m)));
+  }
+
+  const auguri = on("compleanno");
+  if (auguri) {
+    // Chi è nato il 29 febbraio riceve gli auguri il 28 negli anni non bisestili
+    const md = today.slice(5);
+    const year = Number(today.slice(0, 4));
+    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    const days = md === "02-28" && !leap ? ["02-28", "02-29"] : [md];
+    const rows = await sql<MemberRow>(
+      `SELECT m.email, m.first_name, m.card_number, m.paid_until::text AS paid_until FROM members m
+       WHERE m.status = 'approved' AND m.paid_until >= $1::date AND to_char(m.birth_date, 'MM-DD') = ANY($2::text[])
+         AND NOT EXISTS (SELECT 1 FROM crm_tags t WHERE t.email = m.email AND lower(t.tag) = $3)`,
+      [today, days, NO_BIRTHDAY_TAG],
+    );
+    for (const m of rows) count("compleanno", await sendOnce(auguri, m.email, `compleanno-${year}`, varsFor(m)));
   }
 
   const promemoria = on("promemoria_evento");
