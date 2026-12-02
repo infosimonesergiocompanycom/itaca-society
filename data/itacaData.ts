@@ -518,6 +518,10 @@ export type ItacaEvent = {
   seats: number;
   /** true = evento in preparazione: non compare sul sito finché non viene tolto. */
   bozza?: boolean;
+  /** Pagina dedicata (/eventi/[slug]): testo esteso, partner e cosa comprende l'ingresso. */
+  body?: string[];
+  partner?: string;
+  includes?: string[];
 };
 
 /**
@@ -544,13 +548,25 @@ export const events: ItacaEvent[] = [
     slug: "itaca-house",
     title: "Itaca House",
     date: "2026-12-20",
-    time: "orario in arrivo",
-    place: "Versilia",
-    room: "luogo comunicato ai soci",
+    time: "17:00–23:00",
+    place: "Paradis Agricole",
+    room: "campagna di Pietrasanta",
     category: "Le Fasi di Itaca",
-    image: brandPhotos.colonne,
-    excerpt: "Il prossimo appuntamento de Le Fasi di Itaca. Programma, luogo e orari saranno comunicati ai soci nei prossimi giorni.",
+    image: "/foto/itaca-house-locandina.jpg",
+    excerpt: "C'è una casa dove la domenica dura di più. Da oggi ha un nome: l'evento capsule di Itaca Society con Paradis Agricole, nella campagna di Pietrasanta.",
     seats: 40,
+    partner: "Paradis Agricole",
+    body: [
+      "C'è una casa dove la domenica dura di più. Da oggi ha un nome.",
+      "Itaca House è l'evento capsule di Itaca Society in collaborazione con Paradis Agricole. Nella campagna di Pietrasanta, una tavola lunga, un biliardo e una libreria fanno da cornice a un pomeriggio che scivola nella sera da passare insieme. Un salotto in cui fare nuove conoscenze e lasciare che una conversazione ne apra un'altra.",
+      "In consolle, un DJ set accompagna il passaggio dal tramonto alla notte.",
+    ],
+    includes: [
+      "Open food con i prodotti di Paradis Agricole",
+      "Un calice di vino",
+      "Acqua e una bevanda calda o analcolica",
+      "DJ set dal tramonto alla notte",
+    ],
   },
   /* Esempi di calendario: restano come bozze (non visibili) e si possono riusare cambiando date e testi. */
   {

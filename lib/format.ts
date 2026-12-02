@@ -37,3 +37,10 @@ export function shortDate(iso: string) {
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
+
+/** «17:00–23:00» → «dalle 17:00 alle 23:00»; «21:00» → «ore 21:00»; testo libero invariato. */
+export function timeLabel(time: string) {
+  const range = time.match(/^(\d{1,2}[:.]\d{2})\s*[–-]\s*(\d{1,2}[:.]\d{2})$/);
+  if (range) return `dalle ${range[1]} alle ${range[2]}`;
+  return /^\d/.test(time) ? `ore ${time}` : time;
+}

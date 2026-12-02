@@ -4,7 +4,7 @@ import { clubIntro, formats, introVideo, kavafis, manifesto, photos, publishedEv
 import { BrandMark } from "@/components/ui/Logo";
 import { Carousel, HeroVideo, type Slide } from "@/components/home/Editorial";
 import { todayIso } from "@/lib/server/members";
-import { longDate } from "@/lib/format";
+import { longDate, timeLabel } from "@/lib/format";
 
 function Label({ children }: { children: React.ReactNode }) {
   return <p className="eyebrow">{children}</p>;
@@ -60,14 +60,17 @@ export default function HomePage() {
               <Label>Il prossimo incontro</Label>
               <h1 className="mt-6 font-serif text-[2.4rem] font-normal normal-case leading-[1.02] sm:text-[3.4rem]">{next.title.replace("Le Fasi di Itaca — ", "")}</h1>
               <p className="mt-6 font-serif text-[1.05rem] leading-snug">{next.excerpt}</p>
-              <p className="mt-5 font-serif text-[1.05rem] leading-snug">
+              <p className="mt-5 font-serif text-[1.05rem] leading-snug first-letter:uppercase">
                 {longDate(next.date)}
-                {/^\d/.test(next.time) ? `, ore ${next.time}` : ""}
+                {/^\d/.test(next.time) ? `, ${timeLabel(next.time)}` : ""}
                 <br />
                 {next.place} · {next.room}
               </p>
-              <Link href="/eventi" className={`${btn} mt-10 border-carbone/40 hover:border-carbone hover:bg-carbone hover:text-calce`}>
-                Il calendario
+              <Link
+                href={next.body ? `/eventi/${next.slug}` : "/eventi"}
+                className={`${btn} mt-10 border-carbone/40 hover:border-carbone hover:bg-carbone hover:text-calce`}
+              >
+                {next.body ? "Scopri l'evento" : "Il calendario"}
               </Link>
             </div>
           </div>
