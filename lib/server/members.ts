@@ -214,6 +214,32 @@ export async function recordPayment(opts: {
   return true;
 }
 
+/** Giorni che mancano alla scadenza della tessera (negativi se scaduta, null se mai pagata). */
+export function daysToExpiry(paidUntil: string | null, today = todayIso()): number | null {
+  return paidUntil ? Math.round((Date.parse(paidUntil) - Date.parse(today)) / 86_400_000) : null;
+}
+
+/** Il rinnovo si registra solo da trenta giorni prima della scadenza in poi: evita quote doppie per un clic ripetuto. */
+export function canRecordPayment(paidUntil: string | null): boolean {
+  const d = daysToExpiry(paidUntil);
+  return d === null || d <= 30;
+}
+
+/**
+ * Annulla l'ultimo versamento registrato a mano (contanti o bonifico) e ricalcola la scadenza.
+ * I pagamenti online non si annullano da qui: vanno rimborsati dalla dashboard Stripe.
+ */
+export async function undoLastManualPayment(memberId: string): Promise<boolean> {
+  const last = await one<{ id: string; method: string }>(
+    `SELECT id, method FROM payments WHERE member_id = $1 ORDER BY created_at DESC LIMIT 1`,
+    [memberId],
+  );
+  if (!last || last.method === "stripe") return false;
+  await sql(`DELETE FROM payments WHERE id = $1`, [last.id]);
+  await sql(`UPDATE members SET paid_until = (SELECT max(period_end) FROM payments WHERE member_id = $1) WHERE id = $1`, [memberId]);
+  return true;
+}
+
 export async function paymentsFor(memberId: string) {
   return sql<{ amount_cents: number; method: string; period_start: string; period_end: string; created_at: string }>(
     `SELECT amount_cents, method, period_start::text AS period_start, period_end::text AS period_end, created_at::text AS created_at

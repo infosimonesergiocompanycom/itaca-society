@@ -15,8 +15,10 @@ import {
   findMemberByEmail,
   findMemberById,
   recordCheckin,
+  canRecordPayment,
   recordPayment,
   setConsents,
+  undoLastManualPayment,
   setMemberStatus,
   standing,
 } from "@/lib/server/members";
@@ -176,12 +178,23 @@ export async function manualPaymentAction(fd: FormData) {
   const admin = await requireAdmin();
   const method = str(fd, "method") === "transfer" ? "transfer" : "cash";
   const id = str(fd, "id");
+  const current = await findMemberById(id);
+  if (!current || !canRecordPayment(current.paid_until)) {
+    revalidatePath("/admin");
+    return;
+  }
   if (await recordPayment({ memberId: id, amountCents: MEMBERSHIP_FEE_CENTS, method, recordedBy: admin.id })) {
     after(async () => {
       const m = await findMemberById(id);
       if (m) await notifyActivated(m);
     });
   }
+  revalidatePath("/admin");
+}
+
+export async function undoPaymentAction(fd: FormData) {
+  await requireAdmin();
+  await undoLastManualPayment(str(fd, "id"));
   revalidatePath("/admin");
 }
 

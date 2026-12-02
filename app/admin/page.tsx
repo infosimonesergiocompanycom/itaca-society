@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { verifyCf } from "@/lib/codiceFiscale";
 import { activeSubscribers } from "@/lib/server/newsletter";
 import Link from "next/link";
-import { approveAction, manualPaymentAction, rejectAction, suspendAction } from "@/app/actions";
+import { approveAction, manualPaymentAction, rejectAction, suspendAction, undoPaymentAction } from "@/app/actions";
 import { requireAdmin } from "@/lib/server/auth";
 import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
-import { listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
+import { canRecordPayment, listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
 import { cn, shortDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Amministrazione", robots: { index: false } };
@@ -199,7 +199,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                           <button className={cn(btn, "border-carbone/40 hover:border-carbone")}>Respingi</button>
                         </form>
                       )}
-                      {(s === "awaiting_payment" || s === "expired" || s === "active") && (
+                      {(s === "awaiting_payment" || s === "expired" || s === "active") && canRecordPayment(m.paid_until) && (
                         <>
                           <form action={manualPaymentAction}>
                             <input type="hidden" name="id" value={m.id} />
@@ -212,6 +212,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                             <button className={cn(btn, "border-carbone/40 hover:border-carbone")}>Bonifico ricevuto</button>
                           </form>
                         </>
+                      )}
+                      {m.paid_until && (
+                        <form action={undoPaymentAction}>
+                          <input type="hidden" name="id" value={m.id} />
+                          <button
+                            className={cn(btn, "border-transparent text-tortora underline underline-offset-4 hover:text-carbone")}
+                            title="Annulla l'ultima quota registrata in contanti o con bonifico e ricalcola la scadenza"
+                          >
+                            Annulla ultima quota
+                          </button>
+                        </form>
                       )}
                       {(s === "active" || s === "awaiting_payment" || s === "expired") && (
                         <form action={suspendAction}>
