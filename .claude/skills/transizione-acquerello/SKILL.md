@@ -38,8 +38,13 @@ Con `-` al posto della prima immagine il video parte dalla carta bianca e la sce
 
 - ritaglia prima ogni foto nel formato del video, scegliendo l'inquadratura, e carica il ritaglio;
 - lancia una ridipintura per foto con `aspectRatio` corrispondente (`PORTRAIT_9_16` per il verticale);
-- `create-design` accetta al massimo 10 immagini: dividi la serie in più design e controlla che l'ordine
-  delle pagine esportate corrisponda a quello delle foto, confrontandole con le miniature generate;
+- per l'alta risoluzione non affidarti a `create-design` con molte immagini: con 9 riferimenti ha
+  rielaborato e scomposto le illustrazioni, duplicandone una e saltandone un'altra. Procedura affidabile:
+  apri un design 1080×1920 con `read-design` (`open_transaction: true`), aggiungi una pagina bianca per
+  illustrazione con `edit-design` (`add_page`), rileggi gli id delle pagine, posa ogni immagine generata
+  con `insert_fill` (`top: 0, left: 0, width: 1080, height: 1920`), poi `commit` ed `export-design` in PNG
+  delle sole pagine nuove. L'ordine è quello che hai scritto tu; verifica comunque ogni pagina contro la
+  miniatura della generazione;
 - le scritte presenti nella foto (insegne, confezioni) vengono reinterpretate dal generatore: segnalalo.
 
 Dipendenze: `pip install opencv-python-headless numpy scikit-image`, più `ffmpeg`.
