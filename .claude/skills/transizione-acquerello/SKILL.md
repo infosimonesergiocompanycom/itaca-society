@@ -1,6 +1,6 @@
 ---
 name: transizione-acquerello
-description: Crea un video in cui un'illustrazione ad acquerello si "sdipinge" fino alla carta nuda e una seconda si ricompone a pennellate. Da usare quando l'utente fornisce due foto o due illustrazioni e chiede la transizione ad acquerello, "lo stesso video" o "il modello dell'acquerello".
+description: Crea un video in cui un'illustrazione ad acquerello si "sdipinge" fino alla carta nuda e una seconda si ricompone a pennellate, oppure in cui una sola foto si dipinge partendo dalla carta bianca. Da usare quando l'utente fornisce una o più foto o illustrazioni e chiede la transizione ad acquerello, "lo stesso video", "lo stesso effetto" o "il modello dell'acquerello".
 ---
 
 # Transizione ad acquerello
@@ -26,6 +26,21 @@ cresce dalle strutture scure al colore. Uscita predefinita: MP4 H.264, 1080×135
 3. **Video.** `python3 transizione.py A.png B.png uscita.mp4`.
 4. **Consegna.** Invia l'MP4 all'utente e segnala che una ridipintura generata interpreta i dettagli minuti:
    conviene verificare primo e ultimo fotogramma.
+
+## Una sola immagine, e serie di foto
+
+Con `-` al posto della prima immagine il video parte dalla carta bianca e la scena si dipinge:
+
+    python3 transizione.py - B.png uscita.mp4 --larghezza 1080 --altezza 1920 \
+        --tenuta-iniziale 0.4 --ricomposizione 3.0 --tenuta-finale 1.6
+
+È l'impostazione usata per una cartella di 18 foto (un video di 5 secondi per foto, 9:16). Per una serie:
+
+- ritaglia prima ogni foto nel formato del video, scegliendo l'inquadratura, e carica il ritaglio;
+- lancia una ridipintura per foto con `aspectRatio` corrispondente (`PORTRAIT_9_16` per il verticale);
+- `create-design` accetta al massimo 10 immagini: dividi la serie in più design e controlla che l'ordine
+  delle pagine esportate corrisponda a quello delle foto, confrontandole con le miniature generate;
+- le scritte presenti nella foto (insegne, confezioni) vengono reinterpretate dal generatore: segnalalo.
 
 Dipendenze: `pip install opencv-python-headless numpy scikit-image`, più `ffmpeg`.
 

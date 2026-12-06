@@ -7,6 +7,7 @@ carta nuda; la seconda si ricompone dalle strutture scure al colore.
 Uso:
     python3 transizione.py A.png B.png uscita.mp4
     python3 transizione.py A.png B.png anteprima.jpg --anteprima
+    python3 transizione.py - B.png uscita.mp4      # una sola immagine: dalla carta bianca al dipinto
 
 Dipendenze: opencv-python-headless, numpy, scikit-image, ffmpeg nel PATH.
 Le due immagini devono essere illustrazioni ad acquerello su carta chiara
@@ -122,7 +123,7 @@ def order_map(k, lum, edge, cx, cy, w_raggio, w_luce, seme):
 
 def main():
     ap = argparse.ArgumentParser(description="Transizione ad acquerello fra due illustrazioni")
-    ap.add_argument("a", help="illustrazione che scompare")
+    ap.add_argument("a", help="illustrazione che scompare; \"-\" per partire dalla carta bianca")
     ap.add_argument("b", help="illustrazione che appare")
     ap.add_argument("uscita", help="file .mp4 (oppure .jpg con --anteprima)")
     ap.add_argument("--anteprima", action="store_true", help="foglio di fotogrammi al posto del video")
@@ -134,9 +135,14 @@ def main():
         raise SystemExit("Larghezza e altezza devono essere pari (H.264).")
 
     P = paper(W, H)
-    k1, l1, e1 = layers(o.a, W, H)
+    solo = o.a == "-"
     k2, l2, e2 = layers(o.b, W, H)
-    A1 = order_map(k1, l1, e1, **FUOCO_A)
+    if solo:  # nessuna prima immagine: carta bianca, poi B si dipinge
+        k1, A1 = np.ones_like(k2), np.zeros_like(l2)
+        o.dissolvenza, o.pausa = 0.0, 0.0
+    else:
+        k1, l1, e1 = layers(o.a, W, H)
+        A1 = order_map(k1, l1, e1, **FUOCO_A)
     A2 = order_map(k2, l2, e2, **FUOCO_B)
     g1 = (k1 @ np.array([0.114, 0.587, 0.299], np.float32))[..., None]
 
@@ -155,7 +161,7 @@ def main():
     for i in range(0, nfr, step):
         t = i / FPS
         # A se ne va: prima la periferia e le velature chiare, per ultimo il centro
-        u = np.clip((t - t_d0) / o.dissolvenza, 0, 1) ** 0.9 * (1 + 2 * SOFT)
+        u = 0.0 if solo else np.clip((t - t_d0) / o.dissolvenza, 0, 1) ** 0.9 * (1 + 2 * SOFT)
         a1 = smooth(((1 - A1) + SOFT - u) / SOFT, 0, 1) if u > 0 else np.ones_like(A1)
         # B arriva
         v = np.clip((t - t_b0) / o.ricomposizione, 0, 1)
