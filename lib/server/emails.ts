@@ -115,3 +115,17 @@ export async function sendPasswordReset(m: Member, token: string, ttlMinutes: nu
   );
   return sendMail({ to: m.email, subject: "Reimposta la password di Itaca Society", ...body, log: { kind: "reset_password" } });
 }
+
+/** A chi chiede le Lettere da Itaca: link per confermare che l'indirizzo è suo. */
+export async function sendNewsletterConfirmation(email: string, token: string) {
+  const link = `${siteUrl()}/newsletter/conferma?t=${encodeURIComponent(token)}`;
+  const body = build(
+    "Conferma il tuo indirizzo",
+    [
+      "Abbiamo ricevuto la richiesta di iscrivere questo indirizzo alle Lettere da Itaca, la newsletter di Itaca Society.",
+      "Per completare l'iscrizione conferma dal pulsante qui sotto entro sette giorni. Se non sei stato tu a chiederlo, ignora questa email: non riceverai altro.",
+    ],
+    { label: "Conferma l'iscrizione", href: link },
+  );
+  return sendMail({ to: email, subject: "Conferma l'iscrizione alle Lettere da Itaca", ...body });
+}

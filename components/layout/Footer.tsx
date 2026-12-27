@@ -3,6 +3,17 @@ import { brand, footerColumns, social } from "@/data/itacaData";
 import { association } from "@/data/statuto";
 import { BrandMark } from "@/components/ui/Logo";
 import { LetterForm } from "./LetterForm";
+import { formTicket } from "@/lib/server/newsletterRequests";
+
+/** Senza AUTH_SECRET (configurazione incompleta) le pagine restano visibili: si ferma solo l'iscrizione. */
+function safeTicket() {
+  try {
+    return formTicket();
+  } catch (err) {
+    console.error("newsletter", err);
+    return "";
+  }
+}
 
 /** Chiusura di ogni pagina: invito alle Lettere da Itaca, poi marchio, colonne di link e contatti. */
 export function Footer() {
@@ -12,7 +23,7 @@ export function Footer() {
         <h2 id="lettere-titolo" className="mx-auto max-w-3xl text-center text-[2.1rem] leading-[1.05] sm:text-[3.2rem]">
           Le date dei prossimi incontri, direttamente nella tua casella.
         </h2>
-        <LetterForm />
+        <LetterForm ticket={safeTicket()} />
       </section>
 
       <footer className="border-t border-carbone/15 px-5 pb-10 pt-16 sm:px-16">

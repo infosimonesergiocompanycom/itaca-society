@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { normalizeCf, verifyCf } from "@/lib/codiceFiscale";
-import { notifyActivated, notifyApproved, notifyNewApplication, sendPasswordReset } from "@/lib/server/emails";
+import { notifyActivated, notifyApproved, notifyNewApplication, sendNewsletterConfirmation, sendPasswordReset } from "@/lib/server/emails";
 import { consumeResetToken, createResetToken, RESET_TTL_MINUTES } from "@/lib/server/passwordReset";
 import { redirect } from "next/navigation";
 import { endSession, hashPassword, requireAdmin, requireMember, startSession, verifyPassword } from "@/lib/server/auth";
@@ -24,7 +24,8 @@ import {
   standing,
 } from "@/lib/server/members";
 import { createCheckout } from "@/lib/server/payments";
-import { subscribe } from "@/lib/server/newsletter";
+import { headers } from "next/headers";
+import { confirmSubscription, formTicket, requestSubscription, ticketValid } from "@/lib/server/newsletterRequests";
 import { unsubscribeEverywhere } from "@/lib/server/crm";
 import { welcomeSubscriber } from "@/lib/server/automations";
 
@@ -265,8 +266,12 @@ export async function updateConsentsAction(fd: FormData) {
 
 /* ------------------------------- Newsletter ------------------------------- */
 
-export type NewsletterState = { status: "idle" | "done" | "error"; message?: string; email?: string };
+export type NewsletterState = { status: "idle" | "done" | "error"; message?: string; email?: string; ticket?: string };
 
+/**
+ * Richiesta di iscrizione dal sito. Nessun indirizzo entra tra gli iscritti qui: parte solo
+ * un'email con il link di conferma, entro i limiti fissati in newsletterRequests.ts.
+ */
 export async function subscribeNewsletterAction(_prev: NewsletterState, fd: FormData): Promise<NewsletterState> {
   const email = str(fd, "email").toLowerCase();
   // campo esca: lo compilano solo i programmi automatici
@@ -277,14 +282,29 @@ export async function subscribeNewsletterAction(_prev: NewsletterState, fd: Form
   if (fd.get("consent") !== "on") {
     return { status: "error", message: "Per iscriverti serve il consenso a ricevere le lettere.", email };
   }
+  // Modulo inviato troppo in fretta, o pagina aperta da troppo tempo: si riprova con un codice nuovo
+  if (!ticketValid(str(fd, "ticket"))) {
+    return { status: "error", message: "Attendi qualche secondo, poi premi di nuovo «Iscriviti».", email, ticket: formTicket() };
+  }
   try {
-    await subscribe(email, "footer");
-    after(() => welcomeSubscriber(email));
+    const h = await headers();
+    const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? null;
+    const res = await requestSubscription(email, ip);
+    if (res.status === "busy") {
+      return { status: "error", message: "Abbiamo ricevuto troppe richieste. Riprova più tardi.", email };
+    }
+    if (res.status === "created") after(() => sendNewsletterConfirmation(email, res.token));
   } catch (err) {
     console.error("newsletter", err);
     return { status: "error", message: "Non è stato possibile completare l'iscrizione. Riprova tra poco.", email };
   }
   return { status: "done" };
+}
+
+export async function confirmNewsletterAction(fd: FormData) {
+  const email = await confirmSubscription(str(fd, "t"));
+  if (email) after(() => welcomeSubscriber(email));
+  redirect(`/newsletter/conferma?esito=${email ? "ok" : "errore"}`);
 }
 
 export async function unsubscribeNewsletterAction(fd: FormData) {

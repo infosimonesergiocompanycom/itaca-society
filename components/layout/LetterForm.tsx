@@ -7,13 +7,13 @@ import { newsletterConsentText } from "@/lib/consents";
 
 const initial: NewsletterState = { status: "idle" };
 
-/** Iscrizione alle Lettere da Itaca, in chiusura di ogni pagina. */
-export function LetterForm() {
+/** Iscrizione alle Lettere da Itaca, in chiusura di ogni pagina. `ticket` attesta quando è stato aperto il modulo. */
+export function LetterForm({ ticket }: { ticket: string }) {
   const [state, action, pending] = useActionState(subscribeNewsletterAction, initial);
   if (state.status === "done") {
     return (
       <p className="mt-12 text-center font-serif text-xl italic" role="status">
-        Grazie. Riceverai la prossima lettera da Itaca.
+        Grazie. Controlla la posta: ti abbiamo scritto per confermare l&apos;indirizzo.
       </p>
     );
   }
@@ -32,6 +32,7 @@ export function LetterForm() {
         placeholder="Indirizzo email*"
         className="w-full border-b border-carbone/50 bg-transparent py-3 text-center text-[0.95rem] placeholder:text-carbone focus:border-carbone focus:outline-none"
       />
+      <input type="hidden" name="ticket" value={state.ticket ?? ticket} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <label className="mx-auto mt-8 flex max-w-md items-start justify-center gap-2.5 text-left text-[0.75rem] leading-snug">
         <input type="checkbox" name="consent" required className="mt-0.5 shrink-0 accent-carbone" />

@@ -39,7 +39,7 @@ export const automationDefs: Def[] = [
   {
     key: "benvenuto_newsletter",
     title: "Benvenuto nelle Lettere da Itaca",
-    when: "Subito dopo l'iscrizione alla newsletter dal sito.",
+    when: "Subito dopo che l'iscritto ha confermato il proprio indirizzo dal link ricevuto per email.",
     subject: "Benvenuto nelle Lettere da Itaca",
     body: "Grazie per esserti iscritto alle Lettere da Itaca.\n\nRiceverai le date dei prossimi incontri, gli inviti e le notizie dell'associazione: poche lettere, scritte con cura.\n\nSe vuoi partecipare agli appuntamenti riservati, puoi diventare socio online: la tessera è annuale e costa {quota}.",
     button: { label: "Il calendario", path: "/eventi" },
@@ -175,7 +175,7 @@ function addDays(iso: string, n: number) {
   return d.toISOString().slice(0, 10);
 }
 
-/** Benvenuto a chi si iscrive alla newsletter dal sito (chiamato subito dopo l'iscrizione). */
+/** Benvenuto a chi si iscrive alla newsletter dal sito (chiamato solo dopo la conferma dell'indirizzo). */
 export async function welcomeSubscriber(email: string) {
   const a = (await listAutomations()).find((x) => x.key === "benvenuto_newsletter");
   if (!a?.enabled) return false;

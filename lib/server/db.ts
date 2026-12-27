@@ -97,6 +97,17 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   unsubscribed_at TIMESTAMPTZ
 );
 
+CREATE TABLE IF NOT EXISTS newsletter_requests (
+  id              TEXT PRIMARY KEY,
+  email           TEXT NOT NULL,
+  token_hash      TEXT NOT NULL UNIQUE,
+  ip_hash         TEXT,
+  consent_version TEXT NOT NULL,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  confirmed_at    TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS newsletter_requests_created ON newsletter_requests (created_at);
+
 CREATE TABLE IF NOT EXISTS unsubscribe_tokens (
   email TEXT PRIMARY KEY,
   token TEXT NOT NULL UNIQUE

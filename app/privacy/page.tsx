@@ -18,7 +18,7 @@ const sections = [
   },
   {
     title: "Lettere da Itaca (newsletter)",
-    text: "Chi si iscrive alla newsletter dal sito, anche senza essere socio, ci affida soltanto il proprio indirizzo email, che usiamo per inviare le Lettere da Itaca su incontri, eventi e attività dell'associazione. La base giuridica è il consenso, registrato con data e versione del testo accettato. Ogni lettera contiene un link per disiscriversi con un clic; dopo la disiscrizione l'indirizzo non riceve più alcun invio.",
+    text: "Chi si iscrive alla newsletter dal sito, anche senza essere socio, ci affida soltanto il proprio indirizzo email, che usiamo per inviare le Lettere da Itaca su incontri, eventi e attività dell'associazione. La base giuridica è il consenso, registrato con data e versione del testo accettato. L'iscrizione vale solo dopo la conferma dal link che inviamo all'indirizzo indicato. Per prevenire abusi conserviamo per sette giorni la richiesta e un'impronta cifrata dell'indirizzo IP. Ogni lettera contiene un link per disiscriversi con un clic; dopo la disiscrizione l'indirizzo non riceve più alcun invio.",
   },
   {
     title: "Comunicazioni promozionali (facoltativo)",

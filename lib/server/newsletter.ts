@@ -5,7 +5,7 @@ import { NEWSLETTER_CONSENT_VERSION } from "@/lib/consents";
 export type Subscriber = { email: string; token: string; created_at: string };
 
 /**
- * Iscrive un indirizzo alle «Lettere da Itaca». Un indirizzo già presente viene riattivato
+ * Iscrive un indirizzo alle «Lettere da Itaca», dopo la conferma del titolare. Un indirizzo già presente viene riattivato
  * (se si era disiscritto) e mantiene il proprio link di disiscrizione.
  */
 export async function subscribe(email: string, source = "footer") {
