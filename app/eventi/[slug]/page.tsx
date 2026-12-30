@@ -88,7 +88,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/diventa-socio" className={`${btn} bg-carbone text-calce hover:bg-terracotta`}>
-                Diventa socio
+                Chiedi di entrare
               </Link>
               <Link href="/area-soci" className={`${btn} border border-carbone/40 hover:border-carbone`}>
                 Sono già socio

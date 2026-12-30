@@ -148,7 +148,7 @@ export function Split({
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Fascia fotografica a tutta larghezza e chiusura «Diventa socio»            */
+/*  Fascia fotografica a tutta larghezza e chiusura «Chiedi di entrare»            */
 /* -------------------------------------------------------------------------- */
 
 export function ImageBand({ image, alt = "", className }: { image: string; alt?: string; className?: string }) {
@@ -160,8 +160,8 @@ export function ImageBand({ image, alt = "", className }: { image: string; alt?:
 }
 
 export function ApplyBand({
-  title = "Diventa socio",
-  cta = { label: "Registrati", href: "/diventa-socio" },
+  title = "Chiedi di entrare",
+  cta = { label: "Chiedi di entrare", href: "/diventa-socio" },
   note,
 }: {
   title?: string;

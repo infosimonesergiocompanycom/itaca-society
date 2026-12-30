@@ -13,7 +13,7 @@ export default function MembershipPage() {
   return (
     <>
       <PageTitle
-        eyebrow="Quota associativa 10 € l'anno"
+        eyebrow="Il Club"
         title="Tesseramento"
         image={photos.luceOmbra}
         tabs={[
@@ -28,7 +28,7 @@ export default function MembershipPage() {
         statement="Itaca Society è un'associazione culturale: con la tessera partecipi a incontri, ascolti, laboratori e cammini, e contribuisci a sostenerli"
         body="La quota associativa vale dodici mesi e comprende l'accesso a tutte le attività riservate ai soci. La tessera è digitale: la trovi nella tua Area Soci e la mostri dal telefono all'ingresso di ogni evento."
         fee="Quota associativa: 10 € l'anno"
-        primary={{ label: "Diventa socio", href: "/diventa-socio" }}
+        primary={{ label: "Chiedi di entrare", href: "/diventa-socio" }}
         secondary={{ label: "Accedi", href: "/accedi" }}
       />
 
@@ -51,7 +51,7 @@ export default function MembershipPage() {
         title="La tessera digitale"
         text="Nome, numero di tessera, scadenza e un codice QR firmato. All'ingresso lo staff lo inquadra con il telefono: la verifica è immediata e la presenza viene registrata."
         image={photos.soleIntreccio}
-        cta={{ label: "Registrati", href: "/diventa-socio" }}
+        cta={{ label: "Chiedi di entrare", href: "/diventa-socio" }}
       />
 
       <section id="faq" className="scroll-mt-16 px-4 py-16 sm:px-6 sm:py-20">

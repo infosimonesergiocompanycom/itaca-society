@@ -83,7 +83,7 @@ export default function ClubPage() {
               Celebrare la cultura come valore collettivo, universale e senza tempo, invitando ciascuno a trovare la propria Itaca.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-8">
-              <ButtonLink href="/diventa-socio">Diventa socio</ButtonLink>
+              <ButtonLink href="/diventa-socio">Chiedi di entrare</ButtonLink>
               <TextLink href="/formati">I formati</TextLink>
             </div>
           </Reveal>

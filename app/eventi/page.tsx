@@ -29,7 +29,7 @@ export default function EventsPage() {
                 Le nuove date arrivano prima ai soci e a chi riceve le Lettere da Itaca: puoi iscriverti in fondo alla pagina.
               </p>
               <Link href="/membership" className="pill mt-8 inline-flex bg-carbone text-calce hover:bg-terracotta">
-                Diventa socio
+                Chiedi di entrare
               </Link>
             </div>
           )}

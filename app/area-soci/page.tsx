@@ -171,7 +171,7 @@ export default async function MemberAreaPage({
                       </div>
                     </>
                   )}
-                  {s === "rejected" && <p>La domanda non è stata accolta. Per chiarimenti scrivi a soci@itacasociety.com.</p>}
+                  {s === "rejected" && <p>La domanda non è stata accolta.{member.rejection_reason ? ` ${member.rejection_reason}` : ""} Per completarla o chiedere un riesame scrivi a soci@itacasociety.com.</p>}
                   {s === "suspended" && <p>La tua tessera è sospesa. Per chiarimenti scrivi a soci@itacasociety.com.</p>}
                 </div>
               </div>

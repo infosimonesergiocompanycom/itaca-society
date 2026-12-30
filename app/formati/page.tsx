@@ -23,7 +23,7 @@ export default function FormatsPage() {
       <StatementBand
         statement="Le Fasi trattengono, il Banchetto consacra, il Festival allarga"
         body="Itaca Society è la piattaforma di valori e la comunità. Sotto di essa, formati diversi rispondono a scopi diversi: alcuni tengono vivo il legame tra i soci durante tutto l'anno, altri custodiscono l'esperienza più alta o aprono la porta a un pubblico ampio. Ogni nuovo formato nasce solo quando il precedente è stabile."
-        primary={{ label: "Diventa socio", href: "/diventa-socio" }}
+        primary={{ label: "Chiedi di entrare", href: "/diventa-socio" }}
         secondary={{ label: "Calendario eventi", href: "/eventi" }}
       />
       <FeatureCards

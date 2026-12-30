@@ -10,7 +10,7 @@ const sections = [
   },
   {
     title: "Dati raccolti",
-    text: "Raccogliamo i dati che ci fornisci con la domanda di ammissione e l'iscrizione alla newsletter: dati anagrafici, codice fiscale, residenza e recapiti, oltre agli interessi che scegli di condividere. Registriamo inoltre i pagamenti della quota, le presenze agli eventi e le scelte che fai sui consensi facoltativi. I dati della carta di pagamento sono gestiti esclusivamente da Stripe e non transitano dai nostri sistemi.",
+    text: "Raccogliamo i dati che ci fornisci con la domanda di ammissione e l'iscrizione alla newsletter: dati anagrafici, codice fiscale, residenza e recapiti, oltre alla risposta alla domanda di ammissione, al nome di chi ti presenta e agli interessi che scegli di condividere. Registriamo inoltre i pagamenti della quota, le presenze agli eventi e le scelte che fai sui consensi facoltativi. I dati della carta di pagamento sono gestiti esclusivamente da Stripe e non transitano dai nostri sistemi.",
   },
   {
     title: "Gestione del rapporto associativo",

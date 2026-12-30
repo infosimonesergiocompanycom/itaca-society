@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { normalizeCf, verifyCf } from "@/lib/codiceFiscale";
-import { notifyActivated, notifyApproved, notifyNewApplication, sendNewsletterConfirmation, sendPasswordReset } from "@/lib/server/emails";
+import { notifyActivated, notifyApproved, notifyNewApplication, notifyRejected, sendNewsletterConfirmation, sendPasswordReset } from "@/lib/server/emails";
 import { consumeResetToken, createResetToken, RESET_TTL_MINUTES } from "@/lib/server/passwordReset";
 import { redirect } from "next/navigation";
 import { endSession, hashPassword, requireAdmin, requireMember, startSession, verifyPassword } from "@/lib/server/auth";
@@ -18,9 +18,10 @@ import {
   recordCheckin,
   canRecordPayment,
   recordPayment,
+  rejectMember,
   setConsents,
   undoLastManualPayment,
-  setMemberStatus,
+  suspendMember,
   standing,
 } from "@/lib/server/members";
 import { createCheckout } from "@/lib/server/payments";
@@ -59,11 +60,15 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
     email: str(fd, "email").toLowerCase(),
     interests: fd.getAll("interests").map(String).join(", "),
     motivation: str(fd, "motivation"),
+    presenter: str(fd, "presenter"),
   };
   const password = String(fd.get("password") ?? "");
   const password2 = String(fd.get("password2") ?? "");
+  const noPresenter = fd.get("noPresenter") === "on";
   const e: Record<string, string> = {};
 
+  if (v.motivation.length < 15) e.motivation = "Raccontaci in una frase che cosa porti.";
+  if (!v.presenter && !noPresenter) e.presenter = "Indica chi ti presenta, oppure segna che non conosci ancora un socio.";
   if (!v.firstName) e.firstName = "Indica il nome.";
   if (!v.lastName) e.lastName = "Indica il cognome.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v.birthDate)) e.birthDate = "Indica la data di nascita.";
@@ -82,6 +87,7 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
   if (password.length < 8) e.password = "La password deve avere almeno 8 caratteri.";
   else if (password !== password2) e.password2 = "Le due password non coincidono.";
   if (fd.get("statute") !== "on") e.statute = "Per associarti devi accettare lo statuto e il regolamento.";
+  if (fd.get("pact") !== "on") e.pact = "Per entrare serve l'adesione al patto tra soci.";
   if (fd.get("privacy") !== "on") e.privacy = "Conferma di aver letto l'informativa sulla privacy.";
 
   if (!e.email && (await findMemberByEmail(v.email))) {
@@ -95,6 +101,8 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
         marketing: fd.get("marketing") === "on" ? "on" : "",
         sponsor: fd.get("sponsor") === "on" ? "on" : "",
         statute: fd.get("statute") === "on" ? "on" : "",
+        pact: fd.get("pact") === "on" ? "on" : "",
+        noPresenter: noPresenter ? "on" : "",
         privacy: fd.get("privacy") === "on" ? "on" : "",
       },
     };
@@ -102,6 +110,7 @@ export async function registerAction(_prev: FormState, fd: FormData): Promise<Fo
 
   const member = await createMember({
     ...v,
+    presenter: noPresenter ? "" : v.presenter,
     passwordHash: await hashPassword(password),
     // Consensi facoltativi, mai preselezionati e indipendenti dall'ammissione
     marketingConsent: fd.get("marketing") === "on",
@@ -175,13 +184,20 @@ export async function approveAction(fd: FormData) {
 
 export async function rejectAction(fd: FormData) {
   const admin = await requireAdmin();
-  await setMemberStatus(str(fd, "id"), "rejected", admin.id);
+  const id = str(fd, "id");
+  const reason = str(fd, "reason");
+  if (reason && (await rejectMember(id, reason, admin.id))) {
+    after(async () => {
+      const m = await findMemberById(id);
+      if (m) await notifyRejected(m, reason);
+    });
+  }
   revalidatePath("/admin");
 }
 
 export async function suspendAction(fd: FormData) {
   const admin = await requireAdmin();
-  await setMemberStatus(str(fd, "id"), "suspended", admin.id);
+  await suspendMember(str(fd, "id"), admin.id);
   revalidatePath("/admin");
 }
 

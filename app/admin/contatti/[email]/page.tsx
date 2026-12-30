@@ -97,7 +97,7 @@ export default async function ContactPage({ params }: { params: Promise<{ email:
             </dl>
             {m?.motivation && (
               <p className="mt-4 bg-nebbia px-4 py-3 text-sm">
-                <span className="text-tortora">Motivazione: </span>
+                <span className="text-tortora">Che cosa porta: </span>
                 {m.motivation}
               </p>
             )}

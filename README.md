@@ -5,9 +5,11 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · PostgreSQL · Stripe.
 
 ## Tesseramento: come funziona
 
-1. **Registrazione** (`/diventa-socio`): domanda di ammissione con i dati del libro soci
+1. **Registrazione** (`/diventa-socio`): «Che cosa porti?», chi presenta il candidato (oppure richiesta
+   di colloquio), adesione al patto tra soci e domanda di ammissione con i dati del libro soci
    (anagrafica, codice fiscale, residenza), email e password, accettazione di statuto e privacy.
-2. **Approvazione** (`/admin`): il Consiglio Direttivo approva o respinge la domanda.
+2. **Approvazione** (`/admin`): il Consiglio Direttivo approva la domanda o non la accoglie,
+   indicando il motivo che il candidato riceve via email.
    All'approvazione viene assegnato il numero di tessera (`IS-AAAA-0001`).
 3. **Quota** (`/area-soci`): il socio approvato paga 10 € con carta su Stripe Checkout.
    In alternativa un amministratore registra un versamento in contanti o con bonifico.

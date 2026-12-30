@@ -62,7 +62,7 @@ export function Header({ member }: { member: HeaderMember }) {
             ) : (
               <>
                 <Link href="/diventa-socio" className={cn(pill, "hidden min-[420px]:inline-flex")}>
-                  Diventa socio
+                  Chiedi di entrare
                 </Link>
                 <Link href="/accedi" className={pill}>
                   Accedi

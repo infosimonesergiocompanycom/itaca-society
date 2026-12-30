@@ -204,7 +204,7 @@ export const drawerLinks: (NavLink & { note: string })[] = [
   { label: "Il Club", href: "/il-club", note: "Il nome, la missione, i sette ideali" },
   { label: "Formati", href: "/formati", note: "Le Fasi, il Banchetto, il Festival" },
   { label: "Eventi", href: "/eventi", note: "Il calendario de Le Fasi di Itaca" },
-  { label: "Diventa socio", href: "/diventa-socio", note: "Tessera associativa, 10 € l'anno" },
+  { label: "Chiedi di entrare", href: "/diventa-socio", note: "La domanda di ammissione" },
   { label: "Musica", href: "/musica", note: "Le playlist e i DJ set di Itaca" },
   { label: "Area Soci", href: "/area-soci", note: "La tua tessera digitale" },
 ];
@@ -215,7 +215,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Il Club", href: "/il-club" },
       { label: "Tesseramento", href: "/membership" },
-      { label: "Diventa socio", href: "/diventa-socio" },
+      { label: "Chiedi di entrare", href: "/diventa-socio" },
       { label: "Musica", href: "/musica" },
     ],
   },
@@ -719,24 +719,31 @@ export const bankTransfer = {
 export const admission = [
   {
     step: "1",
-    title: "Registrati",
-    text: "Compila la domanda di ammissione con i tuoi dati anagrafici e crea il tuo account. Servono pochi minuti.",
+    title: "Raccontaci che cosa porti",
+    text: "Rispondi a una domanda, indica chi ti presenta e aderisci al patto tra soci. Se non conosci ancora nessuno, ci incontriamo per un breve colloquio.",
   },
   {
     step: "2",
-    title: "Approvazione",
-    text: "Il Consiglio Direttivo esamina la domanda, come previsto dallo statuto. Puoi seguirne lo stato dalla tua Area Soci.",
+    title: "Il Consiglio decide",
+    text: "Il Consiglio Direttivo esamina ogni domanda, come previsto dallo statuto. In ogni caso ricevi una risposta.",
   },
   {
     step: "3",
     title: "Versa la quota",
-    text: "Una volta approvata la domanda, versi la quota associativa di 10 € con bonifico bancario o con carta, seguendo le indicazioni nella tua Area Soci.",
+    text: "Solo dopo l'ammissione versi la quota associativa di 10 € l'anno con bonifico bancario o con carta, seguendo le indicazioni nella tua Area Soci.",
   },
   {
     step: "4",
     title: "Ricevi la tessera",
     text: "La tessera digitale si attiva subito e vale dodici mesi. Mostrala all'ingresso di ogni evento.",
   },
+];
+
+/** Motivi di mancato accoglimento: uno per ciascun criterio di ammissione. */
+export const rejectionReasons = [
+  "Manca una presentazione: serve l'invito di un socio oppure un breve colloquio.",
+  "La risposta alla domanda «Che cosa porti?» non è ancora abbastanza concreta.",
+  "Manca l'adesione al patto tra soci.",
 ];
 
 export const faqs: { q: string; a: string }[] = [
@@ -746,7 +753,11 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Chi può diventare socio?",
-    a: "Chiunque condivida le finalità dell'associazione e ne accetti lo statuto. La registrazione online è riservata ai maggiorenni; per i minori la domanda va presentata da un genitore, scrivendo alla segreteria.",
+    a: "Chi condivide le finalità dell'associazione, ne accetta lo statuto e soddisfa tre criteri, uguali per tutti: una presentazione, una risposta concreta alla domanda «Che cosa porti?» e l'adesione al patto tra soci. Professione, reddito, età e aspetto non contano. La registrazione online è riservata ai maggiorenni; per i minori la domanda va presentata da un genitore, scrivendo alla segreteria.",
+  },
+  {
+    q: "Non conosco nessun socio: posso fare domanda?",
+    a: "Sì. Indicalo nella domanda: ti ricontattiamo per un breve colloquio, che vale come presentazione.",
   },
   {
     q: "Quanto tempo richiede l'approvazione?",

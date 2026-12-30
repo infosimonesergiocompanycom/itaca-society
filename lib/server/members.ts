@@ -19,6 +19,11 @@ export type Member = {
   phone: string | null;
   interests: string | null;
   motivation: string | null;
+  /** Chi presenta il candidato; null se ha chiesto un colloquio o se la domanda precede questa regola. */
+  presenter: string | null;
+  /** Adesione al patto tra soci; null per le domande che precedono questa regola. */
+  pact_accepted_at: string | null;
+  rejection_reason: string | null;
   status: MemberStatus;
   card_number: string | null;
   paid_until: string | null;
@@ -37,6 +42,7 @@ export type Standing = "pending" | "awaiting_payment" | "active" | "expired" | "
 
 const COLUMNS = `id, email, role, first_name, last_name, birth_date::text AS birth_date, birth_place,
   fiscal_code, address, city, phone, interests, motivation, status, card_number,
+  presenter, pact_accepted_at::text AS pact_accepted_at, rejection_reason,
   paid_until::text AS paid_until, approved_at::text AS approved_at, created_at::text AS created_at,
   marketing_consent, marketing_consent_at::text AS marketing_consent_at,
   sponsor_consent, sponsor_consent_at::text AS sponsor_consent_at,
@@ -88,6 +94,8 @@ export type NewMember = {
   phone?: string;
   interests?: string;
   motivation?: string;
+  /** Vuoto se il candidato non conosce ancora un socio. */
+  presenter?: string;
   marketingConsent: boolean;
   sponsorConsent: boolean;
 };
@@ -99,9 +107,9 @@ export async function createMember(input: NewMember): Promise<Member> {
   await sql(
     `INSERT INTO members (id, email, password_hash, role, first_name, last_name, birth_date, birth_place,
        fiscal_code, address, city, phone, interests, motivation, privacy_accepted_at,
-       marketing_consent, marketing_consent_at, sponsor_consent, sponsor_consent_at)
+       marketing_consent, marketing_consent_at, sponsor_consent, sponsor_consent_at, presenter, pact_accepted_at)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now(),
-       $15, CASE WHEN $15 THEN now() END, $16, CASE WHEN $16 THEN now() END)`,
+       $15, CASE WHEN $15 THEN now() END, $16, CASE WHEN $16 THEN now() END, $17, now())`,
     [
       id,
       email,
@@ -119,6 +127,7 @@ export async function createMember(input: NewMember): Promise<Member> {
       input.motivation?.trim() || null,
       input.marketingConsent,
       input.sponsorConsent,
+      input.presenter?.trim() || null,
     ],
   );
   await logConsent(id, "marketing", input.marketingConsent, "registrazione");
@@ -158,7 +167,7 @@ export async function approveMember(id: string, adminId: string): Promise<boolea
   );
   const number = `${prefix}${String(Number(last?.n ?? "0") + 1).padStart(4, "0")}`;
   const rows = await sql(
-    `UPDATE members SET status = 'approved', approved_at = now(), decided_by = $2,
+    `UPDATE members SET status = 'approved', approved_at = now(), decided_by = $2, rejection_reason = NULL,
        card_number = COALESCE(card_number, $3)
      WHERE id = $1 AND status IN ('pending','rejected','suspended') RETURNING id`,
     [id, adminId, number],
@@ -171,8 +180,18 @@ export async function deleteMember(id: string) {
   await sql(`DELETE FROM members WHERE id = $1`, [id]);
 }
 
-export async function setMemberStatus(id: string, status: "rejected" | "suspended", adminId: string) {
-  await sql(`UPDATE members SET status = $2, decided_by = $3 WHERE id = $1`, [id, status, adminId]);
+/** Respinge una domanda ancora in attesa, con il motivo comunicato al candidato. Restituisce true solo se lo stato è cambiato. */
+export async function rejectMember(id: string, reason: string, adminId: string): Promise<boolean> {
+  const rows = await sql(
+    `UPDATE members SET status = 'rejected', rejection_reason = $2, decided_by = $3
+     WHERE id = $1 AND status = 'pending' RETURNING id`,
+    [id, reason, adminId],
+  );
+  return rows.length > 0;
+}
+
+export async function suspendMember(id: string, adminId: string) {
+  await sql(`UPDATE members SET status = 'suspended', decided_by = $2 WHERE id = $1`, [id, adminId]);
 }
 
 function nextDay(iso: string): string {

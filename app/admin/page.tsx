@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { formatFee, paymentMode, stripeTestMode } from "@/lib/server/config";
 import { canRecordPayment, listMembers, memberStats, standing, standingLabel, type Standing } from "@/lib/server/members";
+import { rejectionReasons } from "@/data/itacaData";
 import { cn, shortDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Amministrazione", robots: { index: false } };
@@ -168,6 +169,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     </p>
                     {m.interests && <p className="mt-1 text-xs text-tortora">Interessi: {m.interests}</p>}
                     {m.motivation && <p className="mt-1 max-w-xs text-xs italic text-tortora">«{m.motivation}»</p>}
+                    {m.pact_accepted_at && <p className="mt-1 max-w-xs text-xs text-tortora">Presentato da: {m.presenter ?? "nessuno, serve un colloquio"}</p>}
+                    {s === "rejected" && m.rejection_reason && <p className="mt-1 max-w-xs text-xs text-tortora">Motivo: {m.rejection_reason}</p>}
                     <p className="mt-2 flex flex-wrap gap-1.5 text-[0.68rem]">
                       <span className={cn("px-2 py-0.5", m.marketing_consent ? "bg-carbone text-calce" : "bg-nebbia text-tortora")}>
                         Promozioni {m.marketing_consent ? "sì" : "no"}
@@ -202,10 +205,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                         </form>
                       )}
                       {s === "pending" && (
-                        <form action={rejectAction}>
-                          <input type="hidden" name="id" value={m.id} />
-                          <SubmitButton className={cn(btn, "border-carbone/40 hover:border-carbone")} pending="Attendere…">Respingi</SubmitButton>
-                        </form>
+                        <details className="relative">
+                          <summary className={cn(btn, "cursor-pointer list-none border-carbone/40 hover:border-carbone")}>Non accogliere</summary>
+                          <form action={rejectAction} className="mt-2 w-64 border border-carbone/40 bg-calce p-3 text-xs leading-snug">
+                            <input type="hidden" name="id" value={m.id} />
+                            <label className="block">
+                              Motivo, comunicato via email a {m.first_name}
+                              <select name="reason" required defaultValue="" className="field mt-1 py-2 text-xs">
+                                <option value="" disabled>Scegli il motivo</option>
+                                {rejectionReasons.map((r) => (
+                                  <option key={r} value={r}>{r}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <SubmitButton className={cn(btn, "mt-3 border-carbone bg-carbone text-calce hover:bg-carbone/80")} pending="Invio…">Conferma e avvisa</SubmitButton>
+                          </form>
+                        </details>
                       )}
                       {(s === "awaiting_payment" || s === "expired" || s === "active") && canRecordPayment(m.paid_until) && (
                         <>

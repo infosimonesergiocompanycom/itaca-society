@@ -58,6 +58,8 @@ export async function notifyNewApplication(m: Member) {
       ["Email", m.email],
       ["Comune", m.city],
       ...(m.phone ? ([["Telefono", m.phone]] as [string, string][]) : []),
+      ["Che cosa porta", m.motivation ?? "—"],
+      ["Chi lo presenta", m.presenter ?? "Nessuno: serve un colloquio"],
       ...(m.interests ? ([["Interessi", m.interests]] as [string, string][]) : []),
     ],
   );
@@ -84,6 +86,20 @@ export async function notifyApproved(m: Member) {
     ],
   );
   return sendMail({ to: m.email, subject: "La tua domanda è stata accolta", ...body, log: { kind: "approvazione" } });
+}
+
+/** Al candidato: la domanda non è stata accolta, con il motivo indicato dal Consiglio. */
+export async function notifyRejected(m: Member, reason: string) {
+  const body = build(
+    "La tua domanda di ammissione",
+    [
+      `Ciao ${m.first_name}, grazie per aver chiesto di entrare in Itaca Society.`,
+      "Il Consiglio Direttivo ha esaminato la tua domanda e per ora non può accoglierla, per questo motivo:",
+      reason,
+      "Se vuoi completarla o chiedere che venga riesaminata, come previsto dallo statuto, rispondi a questa email.",
+    ],
+  );
+  return sendMail({ to: m.email, subject: "La tua domanda a Itaca Society", replyTo: "soci@itacasociety.com", ...body, log: { kind: "domanda_non_accolta" } });
 }
 
 /** Al socio: quota registrata, tessera attiva. */

@@ -73,7 +73,7 @@ export default function StatutePage() {
           </p>
           <p className="mt-6">
             <Link href="/diventa-socio" className="font-semibold text-carbone underline underline-offset-4">
-              Diventa socio
+              Chiedi di entrare
             </Link>
           </p>
         </div>

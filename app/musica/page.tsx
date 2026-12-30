@@ -117,7 +117,7 @@ export default function MusicPage() {
             Il calendario
           </Link>
           <Link href="/diventa-socio" className="inline-block bg-carbone px-6 py-2.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-calce hover:bg-terracotta">
-            Diventa socio
+            Chiedi di entrare
           </Link>
         </div>
       </section>

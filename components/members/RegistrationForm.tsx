@@ -36,7 +36,38 @@ export function RegistrationForm() {
       )}
 
       <fieldset>
-        <legend className="font-serif text-[1.8rem]">1. Dati anagrafici</legend>
+        <legend className="font-serif text-[1.8rem]">1. Che cosa porti?</legend>
+        <p className="mt-1 text-sm text-tortora">
+          Un disco, un libro, un mestiere da raccontare, un&apos;idea per la città. Professione e patrimonio restano fuori dalla porta.
+        </p>
+        <label className="mt-6 block">
+          <span className="text-sm font-medium">La tua risposta</span>
+          <textarea
+            name="motivation"
+            rows={4}
+            defaultValue={v.motivation}
+            aria-invalid={Boolean(e.motivation)}
+            className={cn("field resize-none", e.motivation && "border-red-700")}
+          />
+          {e.motivation && <span className="mt-1 block text-xs text-red-800" role="alert">{e.motivation}</span>}
+        </label>
+        <div className="mt-6">
+          <Field
+            name="presenter"
+            label="Chi ti presenta?"
+            defaultValue={v.presenter}
+            error={e.presenter}
+            placeholder="Nome e cognome del socio o di chi ti ha invitato"
+          />
+          <label className="mt-3 flex items-start gap-3 text-[0.9375rem]">
+            <input type="checkbox" name="noPresenter" defaultChecked={v.noPresenter === "on"} className="mt-1 h-4 w-4 shrink-0 accent-black" />
+            <span>Non conosco ancora un socio: vorrei un breve colloquio.</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="font-serif text-[1.8rem]">2. Dati anagrafici</legend>
         <p className="mt-1 text-sm text-tortora">Servono per il libro soci dell&apos;associazione.</p>
         <div className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <Field name="firstName" label="Nome" defaultValue={v.firstName} error={e.firstName} autoComplete="given-name" />
@@ -51,7 +82,7 @@ export function RegistrationForm() {
       </fieldset>
 
       <fieldset>
-        <legend className="font-serif text-[1.8rem]">2. Il tuo account</legend>
+        <legend className="font-serif text-[1.8rem]">3. Il tuo account</legend>
         <p className="mt-1 text-sm text-tortora">Userai email e password per entrare nell&apos;Area Soci e aprire la tessera.</p>
         <div className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <Field name="email" type="email" label="Email" defaultValue={v.email} error={e.email} autoComplete="email" className="sm:col-span-2" />
@@ -61,7 +92,7 @@ export function RegistrationForm() {
       </fieldset>
 
       <fieldset>
-        <legend className="font-serif text-[1.8rem]">3. I tuoi interessi</legend>
+        <legend className="font-serif text-[1.8rem]">4. I tuoi interessi</legend>
         <p className="mt-1 text-sm text-tortora">Facoltativo: ci aiuta a costruire il programma.</p>
         <div className="mt-6 flex flex-wrap gap-2">
           {passions.map((p) => {
@@ -80,17 +111,10 @@ export function RegistrationForm() {
             );
           })}
         </div>
-        <label className="mt-6 block">
-          <span className="flex justify-between text-sm font-medium">
-            Che cosa ti piacerebbe portare all&apos;associazione?
-            <span className="font-normal text-tortora">facoltativo</span>
-          </span>
-          <textarea name="motivation" rows={4} defaultValue={v.motivation} className="field resize-none" />
-        </label>
       </fieldset>
 
       <fieldset>
-        <legend className="font-serif text-[1.8rem]">4. Domanda di ammissione</legend>
+        <legend className="font-serif text-[1.8rem]">5. Domanda di ammissione</legend>
         <div className="mt-6 space-y-4 text-[0.9375rem] leading-relaxed">
           <label className="flex items-start gap-3">
             <input type="checkbox" name="statute" defaultChecked={v.statute === "on"} className="mt-1 h-4 w-4 shrink-0 accent-black" />
@@ -103,6 +127,17 @@ export function RegistrationForm() {
             </span>
           </label>
           {e.statute && <p className="text-xs text-red-800" role="alert">{e.statute}</p>}
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="pact" defaultChecked={v.pact === "on"} className="mt-1 h-4 w-4 shrink-0 accent-black" />
+            <span>
+              Aderisco al{" "}
+              <Link href="/regole" className="underline underline-offset-4" target="_blank">
+                patto tra soci
+              </Link>
+              : presenza, rispetto dei luoghi, nessun titolo, cura degli ospiti, tessera personale, lentezza.
+            </span>
+          </label>
+          {e.pact && <p className="text-xs text-red-800" role="alert">{e.pact}</p>}
           <label className="flex items-start gap-3">
             <input type="checkbox" name="privacy" defaultChecked={v.privacy === "on"} className="mt-1 h-4 w-4 shrink-0 accent-black" />
             <span>
@@ -118,7 +153,7 @@ export function RegistrationForm() {
       </fieldset>
 
       <fieldset>
-        <legend className="font-serif text-[1.8rem]">5. Consensi facoltativi</legend>
+        <legend className="font-serif text-[1.8rem]">6. Consensi facoltativi</legend>
         <p className="mt-1 text-sm text-tortora">{consentNote}</p>
         <div className="mt-6 space-y-5 text-[0.9375rem] leading-relaxed">
           {(["marketing", "sponsor"] as const).map((kind) => (

@@ -51,7 +51,7 @@ export default async function FormatPage({ params }: { params: Promise<Params> }
         statement={f.statement}
         body={f.body}
         fee="La tessera associativa costa 10 € l'anno"
-        primary={{ label: "Diventa socio", href: "/diventa-socio" }}
+        primary={{ label: "Chiedi di entrare", href: "/diventa-socio" }}
         secondary={{ label: "Calendario eventi", href: "/eventi" }}
       />
 
